@@ -196,6 +196,7 @@
         // 3. Tickets por usuario: barras horizontales apiladas por estado.
         (function () {
             var d = datos.usuarios;
+            if (!d) { return; } // El operador no ve este gráfico.
             var total = d.Total;
             $("[data-total='usuarios']").text(plural(d.Etiquetas.length, "persona", "personas"));
             armarTabla("usuarios", "Asignado a", d.Etiquetas, d.Series);

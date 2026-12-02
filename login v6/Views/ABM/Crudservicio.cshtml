@@ -1,0 +1,45 @@
+﻿@model Model.servicio
+@{
+    var editando = Model.id_servicio > 0;
+    var titulo = editando ? "Editar servicio" : "Nuevo servicio";
+    ViewBag.Title = titulo;
+}
+@* Alta y edición de un servicio (Editarservicio usa esta misma vista). *@
+
+<div class="sgei-encabezado">
+    <div>
+        <h4 class="page-title">@titulo</h4>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/Inicio/Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="~/ABM/servicios">Servicios</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@(editando ? "Editar" : "Nuevo")</li>
+        </ol>
+    </div>
+</div>
+
+@using (Html.BeginForm("Guardarservicio", "ABM", FormMethod.Post, new { @class = "sgei-formulario" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.id_servicio)
+
+    <div class="card sgei-form-card">
+        <div class="card-header">
+            <span class="sgei-form-card-icono"><i class="bi bi-hospital" aria-hidden="true"></i></span>
+            <div>
+                <h5 class="sgei-form-card-titulo">@titulo</h5>
+                <p class="sgei-form-card-ayuda">Los tickets indican qué servicio pide cada tarea.</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                @Html.LabelFor(x => x.nombre, "Nombre", new { @class = "form-label sgei-requerido" })
+                @Html.TextBoxFor(x => x.nombre, new { @class = "form-control", required = "required", autofocus = "autofocus", placeholder = "Ej.: GUARDIA", maxlength = "100" })
+                @Html.ValidationMessageFor(x => x.nombre, null, new { @class = "text-danger small" })
+            </div>
+        </div>
+        <div class="card-footer">
+            <a class="btn btn-outline-secondary" href="~/ABM/servicios">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+        </div>
+    </div>
+}

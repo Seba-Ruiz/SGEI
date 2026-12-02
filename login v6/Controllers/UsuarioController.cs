@@ -8,6 +8,8 @@ using Microsoft.AspNet.Identity.Owin;
 using Model;
 using Negocio.Dominio;
 using login_v6.Seguridad;
+using login_v6.Helpers;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -125,6 +127,76 @@ namespace login_v6.Controllers
             login_v6.Helpers.UsuarioActual.Olvidar(id);
 
             return View();
+        }
+
+        // ================================================================== Contraseñas (administrador)
+
+        /// <summary>
+        /// El administrador le asigna una contraseña nueva a un usuario (con las mismas reglas que al registrarse).
+        /// Se cierran las sesiones que el usuario tenía abiertas.
+        /// </summary>
+        [HttpPost]
+        [SoloAdministrador]
+        [ValidateAntiForgeryToken]
+        public async System.Threading.Tasks.Task<ActionResult> AsignarContrasena(string id, string nueva, string confirmar)
+        {
+            var usuario = string.IsNullOrEmpty(id) ? null : await UserManager.FindByIdAsync(id);
+            if (usuario == null) { this.AvisoError(Message.Usuario_NoExiste); return RedirectToAction("Index"); }
+
+            string error = null;
+            if (string.IsNullOrEmpty(nueva)) { error = Message.Usuario_IndicarContrasena; }
+            else if (nueva != confirmar) { error = Message.Usuario_ContrasenasNoCoinciden; }
+            else
+            {
+                // Se valida antes de quitar la contraseña actual, para no dejar al usuario sin contraseña.
+                var validacion = await UserManager.PasswordValidator.ValidateAsync(nueva);
+                if (!validacion.Succeeded) { error = string.Format(Message.Usuario_ContrasenaNoAsignada, string.Join(" ", validacion.Errors)); }
+                else
+                {
+                    var token = await UserManager.GeneratePasswordResetTokenAsync(usuario.Id);
+                    var resultado = await UserManager.ResetPasswordAsync(usuario.Id, token, nueva);
+                    if (!resultado.Succeeded) { error = string.Format(Message.Usuario_ContrasenaNoAsignada, string.Join(" ", resultado.Errors)); }
+                    else { await UserManager.UpdateSecurityStampAsync(usuario.Id); }
+                }
+            }
+
+            if (error != null) { this.AvisoError(error); }
+            else { this.AvisoExito(string.Format(Message.Usuario_ContrasenaAsignada, usuario.Email ?? usuario.UserName)); }
+            return RedirectToAction("Index");
+        }
+
+        /// <summary>
+        /// Envía al usuario un mail con el link para restablecer la contraseña (Account/ResetPassword). Si el mail no
+        /// sale, se avisa al administrador.
+        /// </summary>
+        [HttpPost]
+        [SoloAdministrador]
+        [ValidateAntiForgeryToken]
+        public async System.Threading.Tasks.Task<ActionResult> EnviarReseteo(string id)
+        {
+            var usuario = string.IsNullOrEmpty(id) ? null : await UserManager.FindByIdAsync(id);
+            if (usuario == null) { this.AvisoError(Message.Usuario_NoExiste); return RedirectToAction("Index"); }
+            if (string.IsNullOrWhiteSpace(usuario.Email)) { this.AvisoError(string.Format(Message.Usuario_SinMail, usuario.UserName)); return RedirectToAction("Index"); }
+
+            var token = await UserManager.GeneratePasswordResetTokenAsync(usuario.Id);
+            var link = Url.Action("ResetPassword", "Account", new { userId = usuario.Id, code = token }, Request.Url.Scheme);
+            var admin = login_v6.Helpers.UsuarioActual.Datos(User);
+            var destinatario = new Negocio.Servicio.Tickets().Usuario(usuario.Id);
+            var mail = new login_v6.Servicio.MailNotificacion(
+                new Negocio.DTO.NotificacionNueva { TextoBoton = Message.Usuario_MailReseteoBoton }.Dato("Usuario", usuario.Email),
+                new Negocio.DTO.DTO_Notificacion
+                {
+                    Titulo = Message.Usuario_MailReseteoTitulo,
+                    Mensaje = string.Format(Message.Usuario_MailReseteoMensaje, admin != null ? admin.Nombre : User.Identity.Name),
+                    Origen = admin != null ? admin.Nombre : null,
+                    Fecha = DateTime.Now
+                },
+                destinatario != null ? destinatario.Nombre : usuario.Email, link, null);
+            var error = await new login_v6.Models.MailSender().Enviar(usuario.Email, mail.Asunto, mail.Html, mail.TextoPlano);
+
+            if (error != null) { this.AvisoError(string.Format(Message.Usuario_MailReseteoError, usuario.Email, error)); }
+            else { this.AvisoExito(string.Format(Message.Usuario_MailReseteoEnviado, usuario.Email)); }
+            return RedirectToAction("Index");
         }
 
         private bool EsUsuarioActual(string id)

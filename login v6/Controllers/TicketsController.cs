@@ -13,10 +13,12 @@ using Negocio.Recursos;
 namespace login_v6.Controllers
 {
     /// <summary>
-    /// Menú Tickets: board de trabajo por estado (Pendiente, En curso, Bloqueado, Terminado), grilla con todos los
-    /// tickets, detalle con la conversación y el historial de cambios. Permisos:
-    ///   alta, edición y eliminación: administradores · cambio de estado: cualquiera de los asignados o un administrador ·
-    ///   comentarios: cualquiera; cada uno edita o elimina los suyos.
+    /// Menú Tickets: board de trabajo por estado (Pendiente, En curso, Terminado), grilla con todos los tickets,
+    /// detalle con la conversación y el historial de cambios, y conformidad de servicio firmada. Permisos:
+    ///   administrador: todo · operador: ve solo los tickets que creó o tiene asignados, puede crearlos (sin
+    ///   conformidad) pero no editarlos ni eliminarlos · cambio de estado: cualquiera de los asignados o un administrador ·
+    ///   comentarios: cualquiera que vea el ticket; cada uno edita o elimina los suyos ·
+    ///   conformidad: cualquiera que vea el ticket puede tomar la firma.
     /// Lógica en Negocio/Servicio/Tickets.cs; el HTML de Summernote se sanea al guardar (HtmlSeguro).
     /// </summary>
     [Authorize]
@@ -29,26 +31,37 @@ namespace login_v6.Controllers
 
         private string UsuarioId { get { return User.Identity.GetUserId(); } }
 
+        /// <summary>Para el operador, el id con el que se filtran sus tickets; para el administrador, null (ve todos).</summary>
+        private string SoloDeUsuario { get { return User.EsAdministrador() ? null : UsuarioId; } }
+
+        /// <summary>El operador solo ve los tickets que creó o tiene asignados.</summary>
+        private bool PuedeVer(int id)
+        {
+            return servicio.PuedeVer(id, UsuarioId, User.EsAdministrador());
+        }
+
         // ================================================================== Board y grilla
 
         public ActionResult Index()
         {
             ViewBag.UsuarioId = UsuarioId;
             ViewBag.EsAdministrador = User.EsAdministrador();
-            return View(servicio.Board());
+            return View(servicio.Board(SoloDeUsuario));
         }
 
         public ActionResult Lista()
         {
-            return View(servicio.Listar());
+            return View(servicio.Listar(SoloDeUsuario));
         }
 
         // ================================================================== Detalle
 
         public ActionResult Ver(int id)
         {
+            if (!PuedeVer(id)) { return HttpNotFound(); }
             var t = servicio.Detalle(id);
             if (t == null) { return HttpNotFound(); }
+            ViewBag.Conformidad = t.ConformidadFirmada ? servicio.Conformidad(id) : null;
             ViewBag.UsuarioId = UsuarioId;
             ViewBag.EsAdministrador = User.EsAdministrador();
             ViewBag.PuedeMover = PuedeMover(t);
@@ -60,6 +73,7 @@ namespace login_v6.Controllers
         [HttpPost]
         public ActionResult Estado(int id, byte estado)
         {
+            if (!PuedeVer(id)) { return HttpNotFound(); }
             var antes = servicio.Tarjeta(id);
             var error = servicio.CambiarEstado(id, estado, UsuarioId, User.EsAdministrador());
             if (error == null && antes != null && antes.Estado != estado) { NotificarCambioDeEstado(antes, estado); }
@@ -86,9 +100,8 @@ namespace login_v6.Controllers
             return RedirectToAction("Ver", new { id });
         }
 
-        // ================================================================== Alta, edición y eliminación (administradores)
+        // ================================================================== Alta (todos), edición y eliminación (administradores)
 
-        [SoloAdministrador]
         public ActionResult Nuevo()
         {
             return Formulario(new DTO_TicketFormulario { Prioridad = PrioridadesTicket.Media, FechaPrevista = DateTime.Today.AddDays(7) });
@@ -102,10 +115,24 @@ namespace login_v6.Controllers
         }
 
         [HttpPost]
-        [SoloAdministrador]
         [ValidateInput(false)] // La descripción es HTML de Summernote: se sanea en el servicio (HtmlSeguro).
         public ActionResult Guardar(DTO_TicketFormulario f)
         {
+            // El operador puede crear tickets, pero no editarlos ni pedir conformidad de servicio.
+            var esAdministrador = User.EsAdministrador();
+            if (f.Id != 0 && !esAdministrador) { return new HttpStatusCodeResult(403, Message.Ticket_SoloAdministradorEdita); }
+            if (!esAdministrador) { f.RequiereConformidad = false; }
+
+            f.Solicitante = string.IsNullOrWhiteSpace(f.Solicitante) ? null : f.Solicitante.Trim();
+            if (f.Solicitante != null && f.Solicitante.Length > Tickets.LargoSolicitante)
+            {
+                ModelState.AddModelError("Solicitante", string.Format(Message.Comun_MaximoCaracteres, Tickets.LargoSolicitante));
+            }
+            if (f.ServicioId == null) { ModelState.AddModelError("ServicioId", Message.Ticket_ElegirServicio); }
+            else if (!servicio.ServiciosParaElegir(f.ServicioId).Any(s => s.Id == f.ServicioId))
+            {
+                ModelState.AddModelError("ServicioId", Message.Ticket_ElegirServicio);
+            }
             f.Titulo = (f.Titulo ?? "").Trim();
             if (f.Titulo.Length == 0) { ModelState.AddModelError("Titulo", Message.Ticket_IndicarTitulo); }
             else if (f.Titulo.Length > Tickets.LargoTitulo) { ModelState.AddModelError("Titulo", string.Format(Message.Comun_MaximoCaracteres, Tickets.LargoTitulo)); }
@@ -264,7 +291,56 @@ namespace login_v6.Controllers
             var generados = f.Id == 0 ? new List<string>() : consultas.EquiposConIncidenteDeTicket(f.Id);
             ViewBag.Datos = new { equipos, catalogos, generados };
             ViewBag.Usuarios = servicio.UsuariosParaAsignar(f.AsignadosIds);
+            ViewBag.Servicios = servicio.ServiciosParaElegir(f.ServicioId);
+            ViewBag.EsAdministrador = User.EsAdministrador();
             return View("Formulario", f);
+        }
+
+        // ================================================================== Conformidad de servicio
+
+        /// <summary>
+        /// Pantalla del técnico: busca el ticket por número y muestra todo su detalle para el solicitante, con el
+        /// recuadro para firmar la conformidad. Operadores y administradores (el operador, solo sus tickets).
+        /// </summary>
+        public ActionResult Conformidad(int? id, int? numero)
+        {
+            if (id == null && numero != null) { return RedirectToAction("Conformidad", new { id = numero }); }
+            if (id == null) { return View("ConformidadBuscar"); }
+            if (!PuedeVer(id.Value))
+            {
+                ViewBag.Error = string.Format(Message.Conformidad_TicketNoEncontrado, id);
+                ViewBag.Numero = id;
+                return View("ConformidadBuscar");
+            }
+            var t = servicio.Detalle(id.Value);
+            if (t == null) { return HttpNotFound(); }
+            ViewBag.Conformidad = t.ConformidadFirmada ? servicio.Conformidad(id.Value) : null;
+            ViewBag.Incidentes = new ConsultasUnificadas().IncidentesDeTicket(id.Value);
+            return View(t);
+        }
+
+        /// <summary>Guarda la firma de conformidad (imagen PNG en data URL) y el nombre de quien firma.</summary>
+        [HttpPost]
+        public ActionResult FirmarConformidad(int id, string firmante, string firma)
+        {
+            if (!PuedeVer(id)) { return HttpNotFound(); }
+            byte[] png = null;
+            const string prefijo = "data:image/png;base64,";
+            if (!string.IsNullOrEmpty(firma) && firma.StartsWith(prefijo, StringComparison.Ordinal)
+                && firma.Length < Tickets.MaximoFirmaBytes * 2)
+            {
+                try { png = Convert.FromBase64String(firma.Substring(prefijo.Length)); }
+                catch (FormatException) { png = null; }
+            }
+            var error = servicio.FirmarConformidad(id, firmante, png, UsuarioId);
+            if (error != null)
+            {
+                TempData["conformidad.error"] = error;
+                TempData["conformidad.firmante"] = firmante;
+                return RedirectToAction("Conformidad", new { id });
+            }
+            this.AvisoExito(string.Format(Message.Conformidad_Firmada, id, (firmante ?? "").Trim()));
+            return RedirectToAction("Conformidad", new { id });
         }
 
         // ================================================================== Comentarios
@@ -273,6 +349,7 @@ namespace login_v6.Controllers
         [ValidateInput(false)] // HTML de Summernote: se sanea en el servicio (HtmlSeguro).
         public ActionResult Comentar(int id, string texto)
         {
+            if (!PuedeVer(id)) { return HttpNotFound(); }
             var error = ValidarComentario(texto);
             if (error != null)
             {

@@ -1,0 +1,270 @@
+﻿@model Negocio.DTO.DTO_TicketDetalle
+@using Negocio.DTO
+@using Negocio.Servicio
+@{
+    ViewBag.Title = "Conformidad · Ticket #" + Model.Id;
+    var conformidad = ViewBag.Conformidad as DTO_TicketConformidad;
+    var incidentes = (List<DTO_IncidenteFila>)ViewBag.Incidentes ?? new List<DTO_IncidenteFila>();
+    var error = TempData["conformidad.error"] as string;
+    var firmante = TempData["conformidad.firmante"] as string;
+    Func<DateTime, string> fecha = d => d.ToString("dd/MM/yyyy");
+    Func<DateTime, string> hora = d => d.ToString("HH:mm");
+    Func<DateTime, string> cuando = d => d.ToString("dd/MM/yyyy HH:mm");
+    var comentarios = Model.SoloComentarios.ToList();
+    var firmada = conformidad != null;
+
+    // Código para identificar la constancia impresa: ticket + fecha y hora de la firma.
+    var codigo = firmada ? "SGEI-" + Model.Id + "-" + conformidad.Fecha.ToString("yyyyMMdd-HHmm") : null;
+
+    // Línea de pasos: hecho · actual · pendiente · omitido (conformidad no pedida).
+    // Con la conformidad firmada el trabajo ya se hizo, aunque el ticket siga en Pendiente.
+    var enCurso = Model.Estado == EstadosTicket.EnCurso || Model.Terminado || firmada;
+    var listoParaTerminar = firmada || (!Model.RequiereConformidad && enCurso);
+    var pasos = new[]
+    {
+        new { Nombre = "Pedido", Detalle = fecha(Model.FechaAlta), Icono = "bi-inbox", Estado = "hecho" },
+        new { Nombre = "En curso", Detalle = enCurso ? "Trabajo realizado" : "Sin iniciar", Icono = "bi-tools", Estado = enCurso ? "hecho" : "actual" },
+        new { Nombre = "Conformidad", Detalle = firmada ? fecha(conformidad.Fecha) : Model.RequiereConformidad ? "Falta la firma" : "Opcional",
+              Icono = "bi-pen", Estado = firmada ? "hecho" : enCurso ? "actual" : Model.RequiereConformidad ? "pendiente" : "omitido" },
+        new { Nombre = "Terminado", Detalle = Model.FechaFin.HasValue ? fecha(Model.FechaFin.Value) : "Pendiente", Icono = "bi-flag",
+              Estado = Model.Terminado ? "hecho" : listoParaTerminar ? "actual" : "pendiente" }
+    };
+}
+@*
+    Constancia de conformidad de servicio (pantalla del técnico): todo el detalle del ticket para mostrarle a quien pidió
+    la tarea y el recuadro para firmar la conformidad (Scripts/views/Tickets/Conformidad.js). Se puede imprimir.
+    Una vez firmada, el ticket con conformidad de servicio ya puede pasar a Terminado.
+*@
+
+<div class="sgei-conf-barra d-print-none">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="~/Inicio/Index">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Index")">Tickets</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Conformidad", new { id = (int?)null })">Conformidad</a></li>
+        <li class="breadcrumb-item active" aria-current="page">#@Model.Id</li>
+    </ol>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Conformidad", new { id = (int?)null })" data-spinner><i class="bi bi-search me-1"></i>Otro ticket</a>
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Ver", new { id = Model.Id })" data-spinner><i class="bi bi-box-arrow-up-right me-1"></i>Ver el ticket</a>
+        <button type="button" class="btn btn-sm btn-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir</button>
+    </div>
+</div>
+
+<article class="sgei-conf" aria-labelledby="conf-titulo">
+    @* ------------------------------------------------------------ Encabezado *@
+    <header class="sgei-conf-hero">
+        <div class="sgei-conf-hero-marca">
+            <span class="sgei-conf-hero-logo" aria-hidden="true"><i class="bi bi-hospital"></i></span>
+            <div>
+                <div class="sgei-conf-hero-hospital">Hospital Alfredo Italo Perrupato</div>
+                <div class="sgei-conf-hero-area">Área de Sistemas · SGEI</div>
+            </div>
+        </div>
+        <div class="sgei-conf-hero-doc">
+            <div class="sgei-conf-hero-tipo">Constancia de conformidad de servicio</div>
+            <div class="sgei-conf-hero-numero"><span>Ticket</span>#@Model.Id</div>
+        </div>
+    </header>
+
+    @* ------------------------------------------------------------ Pasos *@
+    <ol class="sgei-conf-pasos" aria-label="Avance del ticket">
+        @foreach (var p in pasos)
+        {
+            <li class="sgei-conf-paso sgei-conf-paso-@p.Estado" @(p.Estado == "actual" ? Html.Raw("aria-current=\"step\"") : null)>
+                <span class="sgei-conf-paso-icono" aria-hidden="true"><i class="bi @(p.Estado == "hecho" ? "bi-check-lg" : p.Icono)"></i></span>
+                <span class="sgei-conf-paso-texto">
+                    <strong>@p.Nombre</strong>
+                    <small>@p.Detalle</small>
+                </span>
+            </li>
+        }
+    </ol>
+
+    <div class="sgei-conf-cuerpo">
+        <div class="sgei-conf-principal">
+            @* ------------------------------------------------------------ Tarea *@
+            <section class="sgei-conf-panel">
+                <div class="sgei-conf-panel-titulo"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Tarea solicitada</div>
+                <h1 class="sgei-conf-tarea" id="conf-titulo">@Model.Titulo</h1>
+                <div class="sgei-conf-chips">
+                    <span class="sgei-estado sgei-estado-@Model.Estado">@EstadosTicket.Nombre(Model.Estado)</span>
+                    <span class="sgei-prioridad sgei-prioridad-@Model.Prioridad"><i class="bi bi-flag-fill" aria-hidden="true"></i>Prioridad @PrioridadesTicket.Nombre(Model.Prioridad).ToLowerInvariant()</span>
+                    @if (Model.RequiereConformidad)
+                    {
+                        <span class="sgei-ticket-conformidad@(firmada ? " firmada" : "")"><i class="bi @(firmada ? "bi-patch-check-fill" : "bi-pen")" aria-hidden="true"></i>@(firmada ? "Conformidad firmada" : "Requiere conformidad")</span>
+                    }
+                </div>
+                <div class="sgei-conf-descripcion">
+                    @if (string.IsNullOrEmpty(Model.Descripcion))
+                    {
+                        <p class="text-muted fst-italic mb-0">Sin descripción.</p>
+                    }
+                    else
+                    {
+                        @* HTML saneado al guardar (Negocio/Servicio/HtmlSeguro.cs). *@
+                        <div class="sgei-html">@Html.Raw(Model.Descripcion)</div>
+                    }
+                </div>
+                @if (incidentes.Any())
+                {
+                    <div class="sgei-conf-subtitulo">Incidentes registrados en el equipo</div>
+                    <ul class="sgei-conf-incidentes">
+                        @foreach (var i in incidentes)
+                        {
+                            <li>
+                                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                                <div><strong>@i.Incidente</strong><span>@i.Equipo@(string.IsNullOrWhiteSpace(i.Accion) ? "" : " · " + i.Accion)</span></div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            @* ------------------------------------------------------------ Seguimiento *@
+            <section class="sgei-conf-panel">
+                <div class="sgei-conf-panel-titulo"><i class="bi bi-chat-left-text" aria-hidden="true"></i>Seguimiento del trabajo</div>
+                @if (!comentarios.Any())
+                {
+                    <p class="text-muted mb-0">No hay comentarios cargados en el ticket.</p>
+                }
+                else
+                {
+                    <ol class="sgei-conf-linea">
+                        @foreach (var c in comentarios)
+                        {
+                            <li>
+                                <span class="sgei-avatar sgei-avatar-chico" aria-hidden="true">@c.Iniciales</span>
+                                <div class="sgei-conf-linea-cuerpo">
+                                    <div class="sgei-conf-linea-cabecera"><strong>@c.Usuario</strong><time datetime="@c.Fecha.ToString("s")">@cuando(c.Fecha)</time></div>
+                                    <div class="sgei-html">@Html.Raw(c.Texto)</div>
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        </div>
+
+        @* ------------------------------------------------------------ Resumen *@
+        <aside class="sgei-conf-resumen" aria-label="Resumen del ticket">
+            <section class="sgei-conf-panel">
+                <div class="sgei-conf-panel-titulo"><i class="bi bi-card-list" aria-hidden="true"></i>Resumen</div>
+                <dl class="sgei-conf-datos">
+                    <div><dt><i class="bi bi-hospital" aria-hidden="true"></i>Servicio</dt><dd>@(Model.Servicio ?? "—")</dd></div>
+                    <div><dt><i class="bi bi-person" aria-hidden="true"></i>Quién pide la tarea</dt><dd>@(Model.Solicitante ?? "—")</dd></div>
+                    <div>
+                        <dt><i class="bi bi-person-gear" aria-hidden="true"></i>@(Model.Asignados.Count == 1 ? "Técnico" : "Técnicos")</dt>
+                        <dd>
+                            <ul class="sgei-conf-tecnicos">
+                                @foreach (var a in Model.Asignados)
+                                {
+                                    <li><span class="sgei-avatar sgei-avatar-chico" aria-hidden="true">@a.Iniciales</span>@a.Nombre</li>
+                                }
+                            </ul>
+                        </dd>
+                    </div>
+                    <div><dt><i class="bi bi-pc-display" aria-hidden="true"></i>Equipo</dt><dd>@(Model.Equipo != null ? TiposEquipo.Nombre(Model.TipoEquipo) + ": " + Model.Equipo : "Sin equipo")</dd></div>
+                    <div><dt><i class="bi bi-calendar-plus" aria-hidden="true"></i>Pedido</dt><dd>@fecha(Model.FechaAlta) <span>@hora(Model.FechaAlta) h · @Model.CreadoPor</span></dd></div>
+                    <div><dt><i class="bi bi-calendar-event" aria-hidden="true"></i>Fecha prevista</dt><dd>@fecha(Model.FechaPrevista)</dd></div>
+                    @if (Model.FechaFin.HasValue)
+                    {
+                        <div><dt><i class="bi bi-flag" aria-hidden="true"></i>Terminado</dt><dd>@cuando(Model.FechaFin.Value)</dd></div>
+                    }
+                </dl>
+            </section>
+        </aside>
+    </div>
+
+    @* ------------------------------------------------------------ Firma *@
+    <section class="sgei-conf-firma@(firmada ? " firmada" : "")" id="firma" aria-labelledby="conf-firma-titulo">
+        <div class="sgei-conf-firma-cabecera">
+            <span class="sgei-conf-firma-icono" aria-hidden="true"><i class="bi @(firmada ? "bi-patch-check-fill" : "bi-pen")"></i></span>
+            <div class="flex-grow-1">
+                <h2 id="conf-firma-titulo">Conformidad del servicio</h2>
+                <p>
+                    Quien recibió la tarea deja constancia de que el trabajo del ticket <strong>#@Model.Id</strong>
+                    @(Model.Servicio != null ? "para " + Model.Servicio + " " : "")se realizó conforme a lo solicitado.
+                </p>
+            </div>
+            <span class="sgei-conf-firma-estado">@(firmada ? "Firmada" : "Pendiente de firma")</span>
+        </div>
+
+        @if (firmada)
+        {
+            <div class="sgei-conf-certificado">
+                <div class="sgei-conf-sello" aria-hidden="true">
+                    <i class="bi bi-check-lg"></i>
+                    <span>Conforme</span>
+                </div>
+                <div class="sgei-conf-firma-registrada">
+                    <img src="@conformidad.FirmaDataUrl" alt="Firma de @conformidad.Firmante" />
+                    <div class="sgei-conf-firma-linea"></div>
+                    <div class="sgei-conf-firma-nombre">@conformidad.Firmante</div>
+                    <div class="sgei-conf-firma-rol">Firma de quien recibió el servicio</div>
+                </div>
+                <dl class="sgei-conf-certificado-datos">
+                    <div><dt>Fecha y hora</dt><dd>@cuando(conformidad.Fecha) h</dd></div>
+                    <div><dt>Firma tomada por</dt><dd>@conformidad.Tecnico</dd></div>
+                    <div><dt>Código de constancia</dt><dd class="sgei-conf-codigo">@codigo</dd></div>
+                </dl>
+            </div>
+        }
+        else
+        {
+            if (error != null)
+            {
+                <div class="alert alert-danger d-flex align-items-center gap-2" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>@error</div>
+            }
+            using (Html.BeginForm("FirmarConformidad", "Tickets", new { id = Model.Id }, FormMethod.Post, new { id = "formulario-firma", @class = "sgei-conf-formulario" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="firma" id="firma-imagen" />
+
+                <div class="sgei-conf-pad" data-firma>
+                    <div class="sgei-conf-pad-cabecera">
+                        <span><i class="bi bi-vector-pen me-1" aria-hidden="true"></i>Firma de quien recibe el servicio</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-firma-borrar><i class="bi bi-eraser me-1" aria-hidden="true"></i>Borrar</button>
+                    </div>
+                    <div class="sgei-conf-pad-hoja">
+                        <canvas aria-label="Recuadro para firmar con el dedo o el mouse" role="img"></canvas>
+                        <span class="sgei-conf-pad-esquina arriba-izquierda" aria-hidden="true"></span>
+                        <span class="sgei-conf-pad-esquina arriba-derecha" aria-hidden="true"></span>
+                        <span class="sgei-conf-pad-esquina abajo-izquierda" aria-hidden="true"></span>
+                        <span class="sgei-conf-pad-esquina abajo-derecha" aria-hidden="true"></span>
+                        <span class="sgei-conf-pad-cruz" aria-hidden="true">✕</span>
+                        <span class="sgei-conf-pad-linea" aria-hidden="true"></span>
+                        <span class="sgei-conf-pad-guia" aria-hidden="true">Firmá sobre la línea con el dedo o el mouse</span>
+                    </div>
+                    <div class="sgei-conf-pad-pie" aria-live="polite">
+                        <span class="sgei-conf-pad-esperando"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Esperando la firma</span>
+                        <span class="sgei-conf-pad-lista"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Firma lista</span>
+                    </div>
+                </div>
+                <div class="invalid-feedback d-block" data-firma-error hidden></div>
+
+                <div class="sgei-conf-confirmar">
+                    <div class="sgei-conf-aclaracion">
+                        <label class="form-label sgei-requerido" for="firmante">Aclaración: nombre y apellido</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                            <input type="text" class="form-control" id="firmante" name="firmante" required
+                                   maxlength="@Tickets.LargoFirmante" value="@(firmante ?? Model.Solicitante)" autocomplete="off" placeholder="Ej.: Laura Gómez" />
+                        </div>
+                    </div>
+                    <div class="sgei-conf-boton">
+                        <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-patch-check me-2" aria-hidden="true"></i>Confirmar conformidad</button>
+                    </div>
+                </div>
+                <p class="sgei-conf-nota">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                    Al confirmar se guarda la firma con la fecha y la hora@(Model.RequiereConformidad ? ", y el ticket queda habilitado para pasar a Terminado" : "").
+                </p>
+            }
+        }
+    </section>
+
+    <footer class="sgei-conf-pie">
+        <span><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Documento generado por SGEI · @cuando(DateTime.Now) h</span>
+        <span>@(codigo ?? "Ticket #" + Model.Id)</span>
+    </footer>
+</article>

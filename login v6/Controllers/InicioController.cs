@@ -24,13 +24,15 @@ namespace login_v6.Controllers
             ViewBag.es = serv.sumaES();
 
             var dashboard = new Negocio.Servicio.Dashboard();
-            var tickets = new Tickets().Board();
+            // El operador ve solo sus tickets (los que creó o tiene asignados) y no el gráfico por usuario.
+            var esAdministrador = login_v6.Seguridad.RolesSgei.EsAdministrador(User);
+            var tickets = new Tickets().Board(esAdministrador ? null : Microsoft.AspNet.Identity.IdentityExtensions.GetUserId(User.Identity));
             ViewBag.Graficos = new
             {
                 incidentes = dashboard.IncidentesPorMes(),
                 estados = dashboard.TicketsPorEstado(tickets),
                 coloresEstado = EstadosTicket.Todos.Select(e => Negocio.Servicio.Dashboard.ColoresEstado[e]).ToList(),
-                usuarios = dashboard.TicketsPorUsuario(tickets),
+                usuarios = esAdministrador ? dashboard.TicketsPorUsuario(tickets) : null,
                 sistemas = dashboard.ComputadorasPorSistemaOperativo()
             };
             return View();

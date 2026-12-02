@@ -7,6 +7,7 @@
     var usuarioId = (string)ViewBag.UsuarioId;
     var esAdmin = (bool)ViewBag.EsAdministrador;
     var puedeMover = (bool)ViewBag.PuedeMover;
+    var conformidad = ViewBag.Conformidad as DTO_TicketConformidad;
     var incidentes = (List<DTO_IncidenteFila>)ViewBag.Incidentes ?? new List<DTO_IncidenteFila>();
     var error = TempData["ticket.error"] as string;
     var borrador = TempData["ticket.borrador"] as string;
@@ -46,6 +47,18 @@
             break;
         case "DESCRIPCION":
             <text>modificó la descripción</text>
+            break;
+        case "SOLICITANTE":
+            <text>cambió quién pide la tarea de <strong>@(a.Anterior ?? "nadie")</strong> a <strong>@(a.Nuevo ?? "nadie")</strong></text>
+            break;
+        case "SERVICIO":
+            <text>cambió el servicio de <strong>@(a.Anterior ?? "ninguno")</strong> a <strong>@(a.Nuevo ?? "ninguno")</strong></text>
+            break;
+        case "CONFORMIDAD_REQ":
+            <text>@(a.Nuevo == "Sí" ? "pidió conformidad de servicio para terminarlo" : "quitó el pedido de conformidad de servicio")</text>
+            break;
+        case "CONFORMIDAD":
+            <text>tomó la firma de conformidad de <strong>@a.Nuevo</strong></text>
             break;
         default:
             <text>modificó @a.Campo</text>
@@ -185,7 +198,8 @@
                         <select class="form-select sgei-estado-combo sgei-estado-combo-@Model.Estado" id="estado-ticket" name="estado" data-estado-actual="@Model.Estado">
                             @foreach (var e in EstadosTicket.Todos)
                             {
-                                <option value="@e" @(e == Model.Estado ? "selected" : "")>@EstadosTicket.Nombre(e)</option>
+                                var bloqueado = e == EstadosTicket.Terminado && Model.EsperaConformidad && e != Model.Estado;
+                                <option value="@e" @(e == Model.Estado ? "selected" : "") @(bloqueado ? "disabled" : "")>@EstadosTicket.Nombre(e)@(bloqueado ? " (falta la conformidad)" : "")</option>
                             }
                         </select>
                     }
@@ -196,7 +210,31 @@
                     <div class="form-text">Solo las personas asignadas o un administrador pueden cambiarlo.</div>
                 }
 
+                @if (Model.RequiereConformidad)
+                {
+                    @* Conformidad de servicio: firmada (con la firma) o pendiente (con el link para tomarla). *@
+                    <div class="sgei-conformidad-estado@(conformidad != null ? " firmada" : "")">
+                        @if (conformidad != null)
+                        {
+                            <div class="d-flex align-items-center gap-2 fw-semibold"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Conformidad firmada</div>
+                            <img src="@conformidad.FirmaDataUrl" alt="Firma de @conformidad.Firmante" class="sgei-firma-imagen" />
+                            <div class="small">@conformidad.Firmante · @cuando(conformidad.Fecha)</div>
+                            <div class="small text-body-secondary">Tomada por @conformidad.Tecnico</div>
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center gap-2 fw-semibold"><i class="bi bi-pen" aria-hidden="true"></i>Requiere conformidad de servicio</div>
+                            <div class="small mb-2">@Message.Ticket_ConformidadPendiente</div>
+                            <a class="btn btn-sm btn-primary" href="@Url.Action("Conformidad", new { id = Model.Id })" data-spinner><i class="bi bi-pen me-1"></i>Tomar la firma</a>
+                        }
+                    </div>
+                }
+
                 <dl class="sgei-ticket-datos-lista">
+                    <dt>Servicio</dt>
+                    <dd>@(Model.Servicio ?? "—")</dd>
+                    <dt>Quién pide la tarea</dt>
+                    <dd>@(Model.Solicitante ?? "—")</dd>
                     <dt>@(Model.Asignados.Count == 1 ? "Asignado a" : "Asignados (" + Model.Asignados.Count + ")")</dt>
                     <dd>
                         <ul class="sgei-ticket-asignados-lista">

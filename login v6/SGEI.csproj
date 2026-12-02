@@ -3009,6 +3009,8 @@
     <Content Include="Views\Usuario\EditarSinRol.cshtml" />
     <Content Include="Views\Usuario\confirmarEditarSinRol.cshtml" />
     <Content Include="Views\ABM\proveedores.cshtml" />
+    <Content Include="Views\ABM\servicios.cshtml" />
+    <Content Include="Views\ABM\Crudservicio.cshtml" />
     <Content Include="Views\ABM\CrudProveedor.cshtml" />
     <Content Include="Views\ABM\EditarProveedor.cshtml" />
     <Content Include="Views\Ingresos\ErrorPantalla.cshtml" />
@@ -3111,9 +3113,13 @@
     <Content Include="Views\Tickets\Lista.cshtml" />
     <Content Include="Views\Tickets\Formulario.cshtml" />
     <Content Include="Views\Tickets\Ver.cshtml" />
+    <Content Include="Views\Tickets\Conformidad.cshtml" />
+    <Content Include="Views\Tickets\ConformidadBuscar.cshtml" />
     <Content Include="Scripts\views\Tickets\Index.js" />
     <Content Include="Scripts\views\Tickets\Formulario.js" />
     <Content Include="Scripts\views\Tickets\Ver.js" />
+    <Content Include="Scripts\views\Tickets\Conformidad.js" />
+    <Content Include="Scripts\views\Usuario\Index.js" />
     <Content Include="Content\lib\summernote\summernote-bs5.css" />
     <Content Include="Content\lib\summernote\summernote-bs5.min.css" />
     <Content Include="Content\lib\summernote\font\summernote.eot" />
@@ -3153,6 +3159,11 @@
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <!-- Antes del chequeo de vistas se borran las copias del sitio que deja la publicación en obj (AspnetCompileMerge,
+       Package): tienen su propio web.config y el chequeo fallaría con "allowDefinition='MachineToApplication'". -->
+  <Target Name="LimpiarCopiasDePublicacion" BeforeTargets="MvcBuildViews" Condition="'$(MvcBuildViews)'=='true'">
+    <RemoveDir Directories="$(ProjectDir)obj\$(Configuration)\AspnetCompileMerge;$(ProjectDir)obj\$(Configuration)\Package" ContinueOnError="true" />
+  </Target>
   <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
     <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
   </Target>

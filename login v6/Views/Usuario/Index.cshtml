@@ -52,6 +52,8 @@
                             <div class="sgei-acciones">
                                 <a class="sgei-accion sgei-accion-info" title="Detalle" href="~/Usuario/Detalle/@a.Id" aria-label="Detalle"><i class="bi bi-eye" aria-hidden="true"></i></a>
                                 <a class="sgei-accion" title="Editar" href="~/Usuario/Editar/@a.Id" aria-label="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <button type="button" class="sgei-accion sgei-accion-neutro" title="Contraseña" aria-label="Contraseña de @a.Email"
+                                        data-contrasena data-id="@a.Id" data-usuario="@a.Email"><i class="bi bi-key" aria-hidden="true"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -63,8 +65,75 @@
 </div>
 <div class="col-md-2"></div>
 
-
-
+@* Contraseña de un usuario (administrador): asignar una a mano o enviarle un mail para restablecerla
+   (Scripts/views/Usuario/Index.js). *@
+<div class="modal fade" id="modal-contrasena" tabindex="-1" aria-labelledby="modal-contrasena-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="sgei-form-card-icono me-2"><i class="bi bi-key" aria-hidden="true"></i></span>
+                <div class="min-w-0">
+                    <h5 class="modal-title" id="modal-contrasena-titulo">Contraseña</h5>
+                    <div class="small text-body-secondary text-truncate" data-contrasena-usuario></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-pills mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="pestana-asignar" data-bs-toggle="pill" data-bs-target="#panel-asignar" type="button" role="tab" aria-controls="panel-asignar" aria-selected="true">
+                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Asignar contraseña
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="pestana-mail" data-bs-toggle="pill" data-bs-target="#panel-mail" type="button" role="tab" aria-controls="panel-mail" aria-selected="false">
+                            <i class="bi bi-envelope me-1" aria-hidden="true"></i>Enviar mail
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="panel-asignar" role="tabpanel" aria-labelledby="pestana-asignar">
+                        @using (Html.BeginForm("AsignarContrasena", "Usuario", FormMethod.Post, new { id = "formulario-asignar", autocomplete = "off" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" data-contrasena-id />
+                            <div class="mb-3">
+                                <label class="form-label sgei-requerido" for="contrasena-nueva">Nueva contraseña</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="contrasena-nueva" name="nueva" required minlength="8" autocomplete="new-password" />
+                                    <button type="button" class="btn btn-outline-secondary" data-ver-contrasena aria-label="Mostrar la contraseña"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                                </div>
+                                <div class="form-text">Mínimo 8 caracteres, con mayúscula, minúscula, número y un símbolo.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label sgei-requerido" for="contrasena-confirmar">Repetir la contraseña</label>
+                                <input type="password" class="form-control" id="contrasena-confirmar" name="confirmar" required autocomplete="new-password" />
+                                <div class="invalid-feedback" data-contrasena-error></div>
+                            </div>
+                            <p class="small text-body-secondary mb-3">Se cierran las sesiones que el usuario tenga abiertas. Pasale la contraseña por un medio seguro.</p>
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Asignar contraseña</button>
+                            </div>
+                        }
+                    </div>
+                    <div class="tab-pane fade" id="panel-mail" role="tabpanel" aria-labelledby="pestana-mail">
+                        @using (Html.BeginForm("EnviarReseteo", "Usuario", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" data-contrasena-id />
+                            <p>Se le envía al usuario un mail con un link para que elija una contraseña nueva. Su contraseña actual sigue andando hasta que la cambie.</p>
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary" data-spinner><i class="bi bi-send me-1" aria-hidden="true"></i>Enviar mail</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     @Scripts.Render("~/bundles/jqueryval")

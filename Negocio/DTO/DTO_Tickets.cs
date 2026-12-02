@@ -34,6 +34,17 @@ namespace Negocio.DTO
         /// <summary>"HPSISTEMAS05 · 192.168.10.5 · SISTEMAS"</summary>
         public string Equipo { get; set; }
         public int Comentarios { get; set; }
+        /// <summary>Quién pide la tarea.</summary>
+        public string Solicitante { get; set; }
+        public int? ServicioId { get; set; }
+        /// <summary>Servicio que pide la tarea.</summary>
+        public string Servicio { get; set; }
+        /// <summary>Solo pasa a Terminado con la conformidad firmada.</summary>
+        public bool RequiereConformidad { get; set; }
+        public bool ConformidadFirmada { get; set; }
+
+        /// <summary>Le falta la firma para poder terminarse.</summary>
+        public bool EsperaConformidad { get { return RequiereConformidad && !ConformidadFirmada; } }
 
         public bool Terminado { get { return Estado == Negocio.Servicio.EstadosTicket.Terminado; } }
 
@@ -118,7 +129,20 @@ namespace Negocio.DTO
         public IEnumerable<DTO_TicketActividad> SoloComentarios { get { return (Actividad ?? new List<DTO_TicketActividad>()).Where(a => a.EsComentario); } }
     }
 
-    /// <summary>Alta y edición de un ticket (solo administradores).</summary>
+    /// <summary>Conformidad de servicio firmada (pantalla de conformidad y detalle del ticket).</summary>
+    public class DTO_TicketConformidad
+    {
+        public string Firmante { get; set; }
+        public DateTime Fecha { get; set; }
+        /// <summary>Imagen PNG de la firma.</summary>
+        public byte[] Firma { get; set; }
+        public string TecnicoId { get; set; }
+        public string Tecnico { get; set; }
+
+        public string FirmaDataUrl { get { return Firma == null ? null : "data:image/png;base64," + Convert.ToBase64String(Firma); } }
+    }
+
+    /// <summary>Alta (administradores y operadores) y edición (solo administradores) de un ticket.</summary>
     public class DTO_TicketFormulario
     {
         public int Id { get; set; }
@@ -136,5 +160,11 @@ namespace Negocio.DTO
         /// (no se usa en impresoras ni si el ticket ya generó el incidente de ese equipo).
         /// </summary>
         public int? IncidenteCatalogoId { get; set; }
+        /// <summary>Quién pide la tarea (opcional).</summary>
+        public string Solicitante { get; set; }
+        /// <summary>Servicio que pide la tarea.</summary>
+        public int? ServicioId { get; set; }
+        /// <summary>Conformidad de servicio: solo la habilita un administrador.</summary>
+        public bool RequiereConformidad { get; set; }
     }
 }

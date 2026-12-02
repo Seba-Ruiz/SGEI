@@ -101,6 +101,7 @@
     <Compile Include="Dominio\tipopc_dominio.cs" />
     <Compile Include="Dominio\tipo_telefono_dominio.cs" />
     <Compile Include="Dominio\ubicacionpc_dominio.cs" />
+    <Compile Include="Dominio\servicio_dominio.cs" />
     <Compile Include="Dominio\ubicacionpc_pc_dominio.cs" />
     <Compile Include="Dominio\ubicacion_camara_camara_dominio.cs" />
     <Compile Include="Dominio\ubicacion_camara_dominio.cs" />
