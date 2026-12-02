@@ -10,6 +10,8 @@ namespace Negocio.DTO
     {
 
         public string nro_interno { get; set; }
+        /// <summary>IP (solo teléfonos digitales).</summary>
+        public string nro_ip { get; set; }
         public string descripcion { get; set; }
 
         public int id_telefono { get; set; }

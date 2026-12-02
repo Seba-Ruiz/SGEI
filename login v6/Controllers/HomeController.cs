@@ -73,6 +73,7 @@ namespace SGEI.Controllers
             detalle.nro_interno = Convert.ToString(dto.interno);
             detalle.marca_modelo_id = dto.mmarca;
             detalle.tipo_tel_id = dto.tipo_tel;
+            detalle.nro_ip = TelefonosDigitales.IpParaGuardar(dto.tipo_tel, dto.nro_ip); // Solo teléfonos digitales
             detalle.fecha_detalle = DateTime.Now;
             detalle.telefono_id = id_telefono;
 

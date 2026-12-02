@@ -20,6 +20,7 @@
             <tr>
                 <th>Nº TEL</th>
                 <th>NRO INTERNO</th>
+                <th>Nº IP</th>
                 <th>DESCRIPCION</th>
                 <th>MODELO</th>
                 <th>TIPO TELEFONO</th>
@@ -35,6 +36,8 @@
             <tr>
                 <td>@a.id_telefono</td>
                 <td>@a.nro_interno</td>
+                @* IP (teléfonos digitales): abre el teléfono en una pestaña nueva, como en escáneres. *@
+                <td>@if (!string.IsNullOrWhiteSpace(a.nro_ip)) { <a href="http://@a.nro_ip" target="_blank" rel="noopener" class="text-danger" title="Abrir el teléfono en una pestaña nueva">@a.nro_ip</a> }</td>
                 <td>@a.descripcion</td>
                 <td>@a.mmarca</td>
                 <td>@a.nombre_tipo</td>

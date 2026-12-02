@@ -11,6 +11,8 @@ namespace Negocio.DTO
         public int mmarca { get; set; }
         public int ubicacion { get; set; }
         public int interno { get; set; }
+        /// <summary>IP (solo teléfonos digitales).</summary>
+        public string nro_ip { get; set; }
         public string descripcion { get; set; }
         public int tipo_tel { get; set; }
 
