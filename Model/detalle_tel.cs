@@ -30,6 +30,10 @@ namespace Model
 
         public int? tipo_tel_id { get; set; }
 
+        /// <summary>IP del teléfono (solo los de tipo DIGITAL). Script: BaseDeDatos/2026-11-27_telefonos_ip.sql.</summary>
+        [StringLength(50)]
+        public string nro_ip { get; set; }
+
         public virtual marca_modelo_cel marca_modelo_cel { get; set; }
 
         public virtual telefono telefono { get; set; }

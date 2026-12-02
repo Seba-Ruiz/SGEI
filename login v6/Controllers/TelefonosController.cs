@@ -66,6 +66,7 @@ namespace login_v6.Controllers
             detalle.marca_modelo_id = deta.id_mm;
             detalle.nro_interno = deta.nro_interno;
             detalle.tipo_tel_id = deta.id_tipo; //Detalle
+            detalle.nro_ip = TelefonosDigitales.IpParaGuardar(deta.id_tipo, deta.nro_ip); // Solo teléfonos digitales
 
             dt.Guardar(detalle);
 

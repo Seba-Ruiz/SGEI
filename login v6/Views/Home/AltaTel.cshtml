@@ -32,6 +32,12 @@
                             @Html.Label("Seleccione el Tipo del Telefono")
                             @Html.DropDownListFor(x => x.tipo_tel, new SelectList(ViewBag.tipo, "id_tipo", "nombre_tipo"), new { @class = "form-select", @style = "width:250px;" })
                         </div>
+                        @* IP: solo para teléfonos DIGITAL (lo muestra Scripts/app/sgei.js, data-ip-telefono). *@
+                        <div class="mb-3 clearfix" data-ip-telefono data-combo="#tipo_tel" data-tipos="@string.Join(",", Negocio.Servicio.TelefonosDigitales.TiposDigitales())" hidden>
+                            @Html.Label("nro_ip", "Ingrese la IP del Telefono")
+                            @Html.TextBoxFor(x => x.nro_ip, new { @class = "form-control", @style = "width:250px;", maxlength = Negocio.Servicio.TelefonosDigitales.LargoIp, placeholder = "Ej.: 192.168.10.50", inputmode = "decimal", autocomplete = "off" })
+                            <div class="form-text">Solo para teléfonos digitales. En la grilla queda como link para abrir el teléfono.</div>
+                        </div>
                         <div class="mb-3 clearfix">
                             @Html.Label("Seleccione la ubicacion del Telefono")
                             @Html.DropDownListFor(x => x.ubicacion, new SelectList(ViewBag.ubicacion, "id_ubicacion_tel", "nombre_ubi"), new { @class = "form-select", @style = "width:250px;" })

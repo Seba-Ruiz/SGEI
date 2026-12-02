@@ -143,6 +143,10 @@ namespace Model
                 .Property(e => e.nroip)
                 .IsUnicode(false);
 
+            modelBuilder.Entity<detalle_tel>()
+                .Property(e => e.nro_ip)
+                .IsUnicode(false);
+
             modelBuilder.Entity<detalle_escaner>()
                 .HasMany(e => e.escaner_ubicacion_escaner)
                 .WithOptional(e => e.detalle_escaner)
