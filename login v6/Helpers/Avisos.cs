@@ -1,4 +1,5 @@
 ﻿using System.Web.Mvc;
+using Negocio.Recursos;
 
 namespace login_v6.Helpers
 {
@@ -42,20 +43,20 @@ namespace login_v6.Helpers
         public static void AvisoGuardado(this ControllerBase controlador, bool nuevo, string que, string nombre)
         {
             controlador.AvisoExito(nuevo
-                ? "Se agregó " + que + Nombre(nombre) + "."
-                : "Se guardaron los cambios " + De(que) + Nombre(nombre) + ".");
+                ? string.Format(Message.Comun_Agregado, que, Nombre(nombre))
+                : string.Format(Message.Comun_CambiosGuardados, De(que), Nombre(nombre)));
         }
 
         /// <summary>"Se eliminó la memoria «8 GB»."</summary>
         public static void AvisoEliminado(this ControllerBase controlador, string que, string nombre)
         {
-            controlador.AvisoExito("Se eliminó " + que + Nombre(nombre) + ".");
+            controlador.AvisoExito(string.Format(Message.Comun_Eliminado, que, Nombre(nombre)));
         }
 
         /// <summary>« nombre » entre comillas, o nada si no hay nombre.</summary>
         public static string Nombre(string nombre)
         {
-            return string.IsNullOrWhiteSpace(nombre) ? "" : " «" + nombre.Trim() + "»";
+            return string.IsNullOrWhiteSpace(nombre) ? "" : string.Format(Message.Comun_NombreEntreComillas, nombre.Trim());
         }
 
         /// <summary>

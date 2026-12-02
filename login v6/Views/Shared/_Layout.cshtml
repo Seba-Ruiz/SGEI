@@ -115,6 +115,8 @@
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
     @Scripts.Render("~/bundles/plugins")
+    @* Mensajes de Message.resx (claves Js_*) para los scripts: SGEI.mensaje("Js_Clave"). *@
+    @Html.MensajesJs()
     @Html.Script("~/Scripts/app/sgei.js")
     @if (Request.IsAuthenticated)
     {

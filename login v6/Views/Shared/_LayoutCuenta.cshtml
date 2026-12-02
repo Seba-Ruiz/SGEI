@@ -33,6 +33,8 @@
 
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
+    @* Mensajes de Message.resx (claves Js_*) para los scripts: SGEI.mensaje("Js_Clave"). *@
+    @Html.MensajesJs()
     @Html.Script("~/Scripts/app/sgei.js")
     @Html.ScriptDeVista()
     @RenderSection("scripts", required: false)

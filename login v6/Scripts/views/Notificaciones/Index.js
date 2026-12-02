@@ -23,12 +23,12 @@
         };
 
         $(document).on("sgei:notificacion", function () {
-            ofrecerActualizar("Llegaron notificaciones nuevas.");
+            ofrecerActualizar(SGEI.mensaje("Js_NotificacionesNuevas"));
         });
 
         $(document).on("sgei:notificaciones-cambiaron", function () {
             if (!$contenedor.find("[data-hay-cambios]").length) {
-                ofrecerActualizar("Hubo cambios en tus notificaciones.");
+                ofrecerActualizar(SGEI.mensaje("Js_NotificacionesCambiaron"));
             }
         });
 

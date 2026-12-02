@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Model;
 using Negocio.DTO;
+using Negocio.Recursos;
 
 namespace Negocio.Servicio
 {
@@ -581,13 +582,13 @@ namespace Negocio.Servicio
                 if (f.Tipo == TiposEquipo.Impresora)
                 {
                     var x = f.Id == 0 ? null : ctx.detalle_insumo_impresora.Find(f.Id);
-                    if (f.Id != 0 && x == null) { return "El registro ya no existe."; }
+                    if (f.Id != 0 && x == null) { return Message.Comun_RegistroNoExiste; }
                     if (x != null) { anterior = x.insumo_id; }
                     if (anterior != f.InsumoId)
                     {
                         var nuevoInsumo = ctx.insumo.Find(f.InsumoId);
-                        if (nuevoInsumo == null) { return "El insumo elegido no existe."; }
-                        if ((nuevoInsumo.cantidad ?? 0) <= 0) { return "No hay stock de «" + nuevoInsumo.nombre + "». Cargá un ingreso antes de colocarlo."; }
+                        if (nuevoInsumo == null) { return Message.Insumo_NoExiste; }
+                        if ((nuevoInsumo.cantidad ?? 0) <= 0) { return string.Format(Message.Insumo_SinStock, nuevoInsumo.nombre); }
                         nuevoInsumo.cantidad = (nuevoInsumo.cantidad ?? 0) - 1;
                         if (anterior != null) { var viejo = ctx.insumo.Find(anterior); if (viejo != null) { viejo.cantidad = (viejo.cantidad ?? 0) + 1; } }
                     }
@@ -599,13 +600,13 @@ namespace Negocio.Servicio
                 else if (f.Tipo == TiposEquipo.Computadora)
                 {
                     var x = f.Id == 0 ? null : ctx.pc_insumo_pc.Find(f.Id);
-                    if (f.Id != 0 && x == null) { return "El registro ya no existe."; }
+                    if (f.Id != 0 && x == null) { return Message.Comun_RegistroNoExiste; }
                     if (x != null) { anterior = x.insumo_id; }
                     if (anterior != f.InsumoId)
                     {
                         var nuevoInsumo = ctx.insumo_pc.Find(f.InsumoId);
-                        if (nuevoInsumo == null) { return "El insumo elegido no existe."; }
-                        if ((nuevoInsumo.cantidad ?? 0) <= 0) { return "No hay stock de «" + nuevoInsumo.nombre + "». Cargá un ingreso antes de colocarlo."; }
+                        if (nuevoInsumo == null) { return Message.Insumo_NoExiste; }
+                        if ((nuevoInsumo.cantidad ?? 0) <= 0) { return string.Format(Message.Insumo_SinStock, nuevoInsumo.nombre); }
                         nuevoInsumo.cantidad = (nuevoInsumo.cantidad ?? 0) - 1;
                         if (anterior != null) { var viejo = ctx.insumo_pc.Find(anterior); if (viejo != null) { viejo.cantidad = (viejo.cantidad ?? 0) + 1; } }
                     }
@@ -616,7 +617,7 @@ namespace Negocio.Servicio
                 }
                 else
                 {
-                    return "Ese tipo de equipo no registra insumos.";
+                    return Message.Insumo_TipoSinInsumos;
                 }
 
                 var equipos = f.Tipo == TiposEquipo.Computadora ? ComputadorasPorDetalle(ctx) : Equipos(ctx, f.Tipo);

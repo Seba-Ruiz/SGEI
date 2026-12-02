@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Model;
 using Negocio.DTO;
+using Negocio.Recursos;
 
 namespace Negocio.Servicio
 {
@@ -89,8 +90,8 @@ namespace Negocio.Servicio
             using (var ctx = new SGEIContext())
             {
                 var c = ctx.incidente_comentario.Find(idComentario);
-                if (c == null) { return "La observación ya no existe."; }
-                if (c.usuario_id != usuarioId) { return "Solo podés editar tus observaciones."; }
+                if (c == null) { return Message.Observacion_NoExiste; }
+                if (c.usuario_id != usuarioId) { return Message.Observacion_SoloEditarPropias; }
                 c.texto = HtmlSeguro.Limpiar(html);
                 c.fecha_edicion = DateTime.Now;
                 ctx.SaveChanges();
@@ -104,8 +105,8 @@ namespace Negocio.Servicio
             using (var ctx = new SGEIContext())
             {
                 var c = ctx.incidente_comentario.Find(idComentario);
-                if (c == null) { return "La observación ya no existe."; }
-                if (c.usuario_id != usuarioId) { return "Solo podés eliminar tus observaciones."; }
+                if (c == null) { return Message.Observacion_NoExiste; }
+                if (c.usuario_id != usuarioId) { return Message.Observacion_SoloEliminarPropias; }
                 ctx.incidente_comentario.Remove(c);
                 ctx.SaveChanges();
                 return null;

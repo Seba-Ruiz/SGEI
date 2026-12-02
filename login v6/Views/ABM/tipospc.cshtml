@@ -31,7 +31,7 @@
                     <td>
                         <div class="sgei-acciones">
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="~/ABM/Editartipopc/@a.id_tipo" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminartipopc/" + a.id_tipo), "¿Eliminar el tipo «" + a.nombre_tipo + "»?")
+                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminartipopc/" + a.id_tipo), string.Format(Message.Comun_ConfirmarEliminar, Message.Abm_TipoComputadora, a.nombre_tipo))
                         </div>
                     </td>
                 </tr>

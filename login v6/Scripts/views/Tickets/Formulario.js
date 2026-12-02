@@ -41,10 +41,10 @@
             $bloqueCatalogo.prop("hidden", !pideCatalogo);
             $catalogo.prop("required", pideCatalogo);
             $ayuda.text(yaGenerado
-                ? "Este ticket ya cargó un incidente en este equipo: se puede ver en el detalle del ticket."
+                ? SGEI.mensaje("Js_TicketYaCargoIncidente")
                 : esImpresora
-                    ? "Al guardar se carga un incidente en la impresora con el título del ticket, la fecha de hoy y la acción «Pendiente»."
-                    : "Al guardar se carga este incidente en el equipo, con la fecha de hoy y la acción «Pendiente». Después se sigue desde Consultas › Incidentes.");
+                    ? SGEI.mensaje("Js_TicketIncidenteImpresora")
+                    : SGEI.mensaje("Js_TicketIncidenteEquipo"));
         };
 
         var aplicarTipo = function (cambioDeTipo) {

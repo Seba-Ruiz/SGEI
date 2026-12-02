@@ -31,7 +31,7 @@
                     <td>
                         <div class="sgei-acciones">
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="~/ABM/Editarprocesadorpc/@a.id_procesador" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminarprocesadorpc/" + a.id_procesador), "¿Eliminar el procesador «" + a.descripcion + "»?")
+                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminarprocesadorpc/" + a.id_procesador), string.Format(Message.Comun_ConfirmarEliminar, Message.Abm_Procesador, a.descripcion))
                         </div>
                     </td>
                 </tr>

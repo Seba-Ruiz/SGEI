@@ -133,7 +133,7 @@
                                     {
                                         <span class="sgei-mensaje-acciones">
                                             <button type="button" class="btn btn-link btn-sm p-0" data-editar-comentario="@a.Id"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</button>
-                                            @using (Html.BeginForm("EliminarComentario", "Tickets", new { id = a.Id }, FormMethod.Post, new { @class = "d-inline", data_confirmar = "¿Eliminar tu comentario? No se puede deshacer." }))
+                                            @using (Html.BeginForm("EliminarComentario", "Tickets", new { id = a.Id }, FormMethod.Post, new { @class = "d-inline", data_confirmar = Message.Comentario_ConfirmarEliminar }))
                                             {
                                                 @Html.AntiForgeryToken()
                                                 <button type="submit" class="btn btn-link btn-sm p-0 text-danger"><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar</button>
@@ -248,7 +248,7 @@
             @if (esAdmin)
             {
                 <div class="card-footer d-flex justify-content-end">
-                    @using (Html.BeginForm("Eliminar", "Tickets", new { id = Model.Id }, FormMethod.Post, new { data_confirmar = "¿Eliminar el ticket #" + Model.Id + " con sus comentarios e historial? No se puede deshacer." }))
+                    @using (Html.BeginForm("Eliminar", "Tickets", new { id = Model.Id }, FormMethod.Post, new { data_confirmar = string.Format(Message.Ticket_ConfirmarEliminar, Model.Id) }))
                     {
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar ticket</button>

@@ -4,6 +4,7 @@ using login_v6.Helpers;
 using login_v6.Servicio;
 using Microsoft.AspNet.Identity;
 using Negocio.Servicio;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -73,7 +74,7 @@ namespace login_v6.Controllers
             }
             if (cambiadas > 0)
             {
-                this.AvisoExito(cambiadas == 1 ? "Se marcó 1 notificación como leída." : "Se marcaron " + cambiadas + " notificaciones como leídas.");
+                this.AvisoExito(cambiadas == 1 ? Message.Notificacion_UnaLeida : string.Format(Message.Notificacion_VariasLeidas, cambiadas));
             }
             return Volver(volver);
         }

@@ -7,6 +7,7 @@ using login_v6.Helpers;
 using Negocio.Dominio;
 using Model;
 using login_v6.Seguridad;
+using Negocio.Recursos;
 namespace login_v6.Controllers
 {
     /// <summary>ABM de catálogos (sección "Gestión"): solo Administrador.</summary>
@@ -36,7 +37,7 @@ namespace login_v6.Controllers
         /// Si ya hay otro registro activo del mismo catálogo con ese nombre (sin importar mayúsculas, acentos ni
         /// espacios), deja el error en el campo y devuelve true: el Guardar vuelve a mostrar el formulario.
         /// </summary>
-        /// <param name="que">Con artículo, como en el aviso: "la ubicación", "el modelo de impresora".</param>
+        /// <param name="que">Con artículo, como en el aviso: Message.Abm_Ubicacion, Message.Abm_ModeloImpresora.</param>
         private bool NombreRepetido<T>(T model, System.Linq.Expressions.Expression<Func<T, int>> id,
             System.Linq.Expressions.Expression<Func<T, string>> nombre, string que) where T : class
         {
@@ -44,7 +45,7 @@ namespace login_v6.Controllers
             var existente = Negocio.Servicio.NombresUnicos.Repetido(id, nombre, id.Compile()(model), valor);
             if (existente == null) { return false; }
             var campo = ((System.Linq.Expressions.MemberExpression)nombre.Body).Member.Name;
-            ModelState.AddModelError(campo, "Ya existe " + que + Avisos.Nombre(existente) + ". Usá otro nombre.");
+            ModelState.AddModelError(campo, string.Format(Message.Comun_NombreRepetido, que, Avisos.Nombre(existente)));
             return true;
         }
 
@@ -62,7 +63,7 @@ namespace login_v6.Controllers
         {
             var registro = insu.Obtener(id);
             insu.Eliminar(id);
-            this.AvisoEliminado("el insumo", registro != null ? registro.nombre : null);
+            this.AvisoEliminado(Message.Abm_Insumo, registro != null ? registro.nombre : null);
             return Redirect("~/ABM/insumos");
         }
         [HttpPost]
@@ -70,7 +71,7 @@ namespace login_v6.Controllers
         {
             var registro = imp.Obtener(id);
             imp.Eliminar(id);
-            this.AvisoEliminado("el modelo de impresora", registro != null ? registro.marca_modelo : null);
+            this.AvisoEliminado(Message.Abm_ModeloImpresora, registro != null ? registro.marca_modelo : null);
             return Redirect("~/ABM/impresoras");
         }
         public ActionResult Crud(int id = 0) //Este es el ABM insumo
@@ -93,18 +94,18 @@ namespace login_v6.Controllers
         public ActionResult Guardar(insumo model)
         {
             var nuevo = !(model.id > 0);
-            if (NombreRepetido(model, x => x.id, x => x.nombre, "el insumo")) { return View(nuevo ? "Crud" : "Editar", model); }
+            if (NombreRepetido(model, x => x.id, x => x.nombre, Message.Abm_Insumo)) { return View(nuevo ? "Crud" : "Editar", model); }
             insu.Guardar(model);
-            this.AvisoGuardado(nuevo, "el insumo", model.nombre);
+            this.AvisoGuardado(nuevo, Message.Abm_Insumo, model.nombre);
             return Redirect("~/ABM/Insumos");
         }
 
         public ActionResult GuardarImpresora(impresora model)
         {
             var nuevo = !(model.id > 0);
-            if (NombreRepetido(model, x => x.id, x => x.marca_modelo, "el modelo de impresora")) { return View(nuevo ? "CrudImpresora" : "EditarImpresora", model); }
+            if (NombreRepetido(model, x => x.id, x => x.marca_modelo, Message.Abm_ModeloImpresora)) { return View(nuevo ? "CrudImpresora" : "EditarImpresora", model); }
             imp.Guardar(model);
-            this.AvisoGuardado(nuevo, "el modelo de impresora", model.marca_modelo);
+            this.AvisoGuardado(nuevo, Message.Abm_ModeloImpresora, model.marca_modelo);
             return Redirect("~/ABM/Impresoras");
         }
 
@@ -135,9 +136,9 @@ namespace login_v6.Controllers
         public ActionResult GuardarUbicacion(ubicacion model)
         {
             var nuevo = !(model.id > 0);
-            if (NombreRepetido(model, x => x.id, x => x.nombreUbicacion, "la ubicación")) { return View(nuevo ? "CrudUbicacion" : "EditarUbicacion", model); }
+            if (NombreRepetido(model, x => x.id, x => x.nombreUbicacion, Message.Abm_Ubicacion)) { return View(nuevo ? "CrudUbicacion" : "EditarUbicacion", model); }
             ubi.Guardar(model);
-            this.AvisoGuardado(nuevo, "la ubicación", model.nombreUbicacion);
+            this.AvisoGuardado(nuevo, Message.Abm_Ubicacion, model.nombreUbicacion);
             return Redirect("~/ABM/ubicacion");
         }
 
@@ -153,7 +154,7 @@ namespace login_v6.Controllers
         {
             var registro = ubi.Obtener(id);
             ubi.Eliminar(id);
-            this.AvisoEliminado("la ubicación", registro != null ? registro.nombreUbicacion : null);
+            this.AvisoEliminado(Message.Abm_Ubicacion, registro != null ? registro.nombreUbicacion : null);
             return Redirect("~/ABM/ubicacion");
         }
 
@@ -173,9 +174,9 @@ namespace login_v6.Controllers
         public ActionResult GuardarRam(ramPC model)
         {
             var nuevo = !(model.id_ram > 0);
-            if (NombreRepetido(model, x => x.id_ram, x => x.descripcion, "la memoria")) { return View(nuevo ? "CrudRam" : "EditarRam", model); }
+            if (NombreRepetido(model, x => x.id_ram, x => x.descripcion, Message.Abm_Memoria)) { return View(nuevo ? "CrudRam" : "EditarRam", model); }
             ram.Guardar(model);
-            this.AvisoGuardado(nuevo, "la memoria", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_Memoria, model.descripcion);
             return Redirect("~/ABM/rams");
         }
 
@@ -190,7 +191,7 @@ namespace login_v6.Controllers
         {
             var registro = ram.Obtener(id);
             ram.Eliminar(id);
-            this.AvisoEliminado("la memoria", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_Memoria, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/rams");
         }
 
@@ -210,9 +211,9 @@ namespace login_v6.Controllers
         public ActionResult GuardarDisco(discoPC model)
         {
             var nuevo = !(model.id_disco > 0);
-            if (NombreRepetido(model, x => x.id_disco, x => x.descripcion, "el disco")) { return View(nuevo ? "CrudDisco" : "EditarDisco", model); }
+            if (NombreRepetido(model, x => x.id_disco, x => x.descripcion, Message.Abm_Disco)) { return View(nuevo ? "CrudDisco" : "EditarDisco", model); }
             disco.Guardar(model);
-            this.AvisoGuardado(nuevo, "el disco", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_Disco, model.descripcion);
             return Redirect("~/ABM/discos");
         }
 
@@ -227,7 +228,7 @@ namespace login_v6.Controllers
         {
             var registro = disco.Obtener(id);
             disco.Eliminar(id);
-            this.AvisoEliminado("el disco", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_Disco, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/discos");
         }
 
@@ -249,9 +250,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarso(soPC model)
         {
             var nuevo = !(model.id_so > 0);
-            if (NombreRepetido(model, x => x.id_so, x => x.descripcion, "el sistema operativo")) { return View(nuevo ? "Crudso" : "Editarso", model); }
+            if (NombreRepetido(model, x => x.id_so, x => x.descripcion, Message.Abm_SistemaOperativo)) { return View(nuevo ? "Crudso" : "Editarso", model); }
             so.Guardar(model);
-            this.AvisoGuardado(nuevo, "el sistema operativo", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_SistemaOperativo, model.descripcion);
             return Redirect("~/ABM/sos");
         }
 
@@ -267,7 +268,7 @@ namespace login_v6.Controllers
         {
             var registro = so.Obtener(id);
             so.Eliminar(id);
-            this.AvisoEliminado("el sistema operativo", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_SistemaOperativo, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/sos");
         }
 
@@ -287,9 +288,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarmoth(motherPC model)
         {
             var nuevo = !(model.id_mother > 0);
-            if (NombreRepetido(model, x => x.id_mother, x => x.descripcion, "la placa madre")) { return View(nuevo ? "Crudmoth" : "Editarmoth", model); }
+            if (NombreRepetido(model, x => x.id_mother, x => x.descripcion, Message.Abm_PlacaMadre)) { return View(nuevo ? "Crudmoth" : "Editarmoth", model); }
             moth.Guardar(model);
-            this.AvisoGuardado(nuevo, "la placa madre", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_PlacaMadre, model.descripcion);
             return Redirect("~/ABM/mothers");
         }
 
@@ -305,7 +306,7 @@ namespace login_v6.Controllers
         {
             var registro = moth.Obtener(id);
             moth.Eliminar(id);
-            this.AvisoEliminado("la placa madre", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_PlacaMadre, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/mothers");
         }
 
@@ -328,9 +329,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarincidentepc(incidentePC model)
         {
             var nuevo = !(model.id_incidentepc > 0);
-            if (NombreRepetido(model, x => x.id_incidentepc, x => x.nombre, "el incidente")) { return View(nuevo ? "Crudincidentepc" : "Editarincidentepc", model); }
+            if (NombreRepetido(model, x => x.id_incidentepc, x => x.nombre, Message.Abm_Incidente)) { return View(nuevo ? "Crudincidentepc" : "Editarincidentepc", model); }
             incipc.Guardar(model);
-            this.AvisoGuardado(nuevo, "el incidente", model.nombre);
+            this.AvisoGuardado(nuevo, Message.Abm_Incidente, model.nombre);
             return Redirect("~/ABM/incidentespc");
         }
 
@@ -346,7 +347,7 @@ namespace login_v6.Controllers
         {
             var registro = incipc.Obtener(id);
             incipc.Eliminar(id);
-            this.AvisoEliminado("el incidente", registro != null ? registro.nombre : null);
+            this.AvisoEliminado(Message.Abm_Incidente, registro != null ? registro.nombre : null);
             return Redirect("~/ABM/incidentespc");
         }
 
@@ -366,9 +367,9 @@ namespace login_v6.Controllers
         public ActionResult Guardartipopc(tipoPC model)
         {
             var nuevo = !(model.id_tipo > 0);
-            if (NombreRepetido(model, x => x.id_tipo, x => x.nombre_tipo, "el tipo de computadora")) { return View(nuevo ? "Crudtipopc" : "Editartipopc", model); }
+            if (NombreRepetido(model, x => x.id_tipo, x => x.nombre_tipo, Message.Abm_TipoComputadora)) { return View(nuevo ? "Crudtipopc" : "Editartipopc", model); }
             tipocp.Guardar(model);
-            this.AvisoGuardado(nuevo, "el tipo de computadora", model.nombre_tipo);
+            this.AvisoGuardado(nuevo, Message.Abm_TipoComputadora, model.nombre_tipo);
             return Redirect("~/ABM/tipospc");
         }
 
@@ -383,7 +384,7 @@ namespace login_v6.Controllers
         {
             var registro = tipocp.Obtener(id);
             tipocp.Eliminar(id);
-            this.AvisoEliminado("el tipo de computadora", registro != null ? registro.nombre_tipo : null);
+            this.AvisoEliminado(Message.Abm_TipoComputadora, registro != null ? registro.nombre_tipo : null);
             return Redirect("~/ABM/tipospc");
         }
 
@@ -404,9 +405,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarubipc(ubicacionPC model)
         {
             var nuevo = !(model.id_ubicacion > 0);
-            if (NombreRepetido(model, x => x.id_ubicacion, x => x.nombre, "la ubicación")) { return View(nuevo ? "Crudubipc" : "Editarubipc", model); }
+            if (NombreRepetido(model, x => x.id_ubicacion, x => x.nombre, Message.Abm_Ubicacion)) { return View(nuevo ? "Crudubipc" : "Editarubipc", model); }
             ubipc.Guardar(model);
-            this.AvisoGuardado(nuevo, "la ubicación", model.nombre);
+            this.AvisoGuardado(nuevo, Message.Abm_Ubicacion, model.nombre);
             return Redirect("~/ABM/ubicacionespc");
         }
 
@@ -421,7 +422,7 @@ namespace login_v6.Controllers
         {
             var registro = ubipc.Obtener(id);
             ubipc.Eliminar(id);
-            this.AvisoEliminado("la ubicación", registro != null ? registro.nombre : null);
+            this.AvisoEliminado(Message.Abm_Ubicacion, registro != null ? registro.nombre : null);
             return Redirect("~/ABM/ubicacionespc");
         }
 
@@ -441,9 +442,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarmotivopc(motivobajaPC model)
         {
             var nuevo = !(model.id_motivobaja > 0);
-            if (NombreRepetido(model, x => x.id_motivobaja, x => x.descripcion, "el motivo de baja")) { return View(nuevo ? "Crudmotivopc" : "Editarmotivopc", model); }
+            if (NombreRepetido(model, x => x.id_motivobaja, x => x.descripcion, Message.Abm_MotivoBaja)) { return View(nuevo ? "Crudmotivopc" : "Editarmotivopc", model); }
             motivopc.Guardar(model);
-            this.AvisoGuardado(nuevo, "el motivo de baja", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_MotivoBaja, model.descripcion);
             return Redirect("~/ABM/motivospc");
         }
 
@@ -458,7 +459,7 @@ namespace login_v6.Controllers
         {
             var registro = motivopc.Obtener(id);
             motivopc.Eliminar(id);
-            this.AvisoEliminado("el motivo de baja", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_MotivoBaja, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/motivospc");
         }
 
@@ -478,9 +479,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarprocesadorpc(procesadorPC model)
         {
             var nuevo = !(model.id_procesador > 0);
-            if (NombreRepetido(model, x => x.id_procesador, x => x.descripcion, "el procesador")) { return View(nuevo ? "Crudprocesadorpc" : "Editarprocesadorpc", model); }
+            if (NombreRepetido(model, x => x.id_procesador, x => x.descripcion, Message.Abm_Procesador)) { return View(nuevo ? "Crudprocesadorpc" : "Editarprocesadorpc", model); }
             procesador.Guardar(model);
-            this.AvisoGuardado(nuevo, "el procesador", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_Procesador, model.descripcion);
             return Redirect("~/ABM/procesadorespc");
         }
 
@@ -495,7 +496,7 @@ namespace login_v6.Controllers
         {
             var registro = procesador.Obtener(id);
             procesador.Eliminar(id);
-            this.AvisoEliminado("el procesador", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_Procesador, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/procesadorespc");
         }
 
@@ -516,9 +517,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarinsumopc(insumo_pc model)
         {
             var nuevo = !(model.id_insumo > 0);
-            if (NombreRepetido(model, x => x.id_insumo, x => x.nombre, "el insumo")) { return View(nuevo ? "Crudinsumopc" : "Editarinsumopc", model); }
+            if (NombreRepetido(model, x => x.id_insumo, x => x.nombre, Message.Abm_Insumo)) { return View(nuevo ? "Crudinsumopc" : "Editarinsumopc", model); }
             insumo_pc.Guardar(model);
-            this.AvisoGuardado(nuevo, "el insumo", model.nombre);
+            this.AvisoGuardado(nuevo, Message.Abm_Insumo, model.nombre);
             return Redirect("~/ABM/insumospc");
         }
 
@@ -535,7 +536,7 @@ namespace login_v6.Controllers
         {
             var registro = insumo_pc.Obtener(id);
             insumo_pc.Eliminar(id);
-            this.AvisoEliminado("el insumo", registro != null ? registro.nombre : null);
+            this.AvisoEliminado(Message.Abm_Insumo, registro != null ? registro.nombre : null);
             return Redirect("~/ABM/insumospc");
         }
 
@@ -556,9 +557,9 @@ namespace login_v6.Controllers
         public ActionResult Guardartipo_tel(tipo_tel model)
         {
             var nuevo = !(model.id_tipo > 0);
-            if (NombreRepetido(model, x => x.id_tipo, x => x.nombre_tipo, "el tipo de teléfono")) { return View(nuevo ? "Crudtipo_tel" : "Editartipo_tel", model); }
+            if (NombreRepetido(model, x => x.id_tipo, x => x.nombre_tipo, Message.Abm_TipoTelefono)) { return View(nuevo ? "Crudtipo_tel" : "Editartipo_tel", model); }
             tel.Guardar(model);
-            this.AvisoGuardado(nuevo, "el tipo de teléfono", model.nombre_tipo);
+            this.AvisoGuardado(nuevo, Message.Abm_TipoTelefono, model.nombre_tipo);
             return Redirect("~/ABM/tipo_telefonos");
         }
 
@@ -574,7 +575,7 @@ namespace login_v6.Controllers
         {
             var registro = tel.Obtener(id);
             tel.Eliminar(id);
-            this.AvisoEliminado("el tipo de teléfono", registro != null ? registro.nombre_tipo : null);
+            this.AvisoEliminado(Message.Abm_TipoTelefono, registro != null ? registro.nombre_tipo : null);
             return Redirect("~/ABM/tipo_telefonos");
         }
 
@@ -596,9 +597,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarmmarca(marca_modelo_cel model)
         {
             var nuevo = !(model.id_mm > 0);
-            if (NombreRepetido(model, x => x.id_mm, x => x.descripcion, "el modelo de teléfono")) { return View(nuevo ? "Crudmmarca" : "Editarmmarca", model); }
+            if (NombreRepetido(model, x => x.id_mm, x => x.descripcion, Message.Abm_ModeloTelefono)) { return View(nuevo ? "Crudmmarca" : "Editarmmarca", model); }
             mm.Guardar(model);
-            this.AvisoGuardado(nuevo, "el modelo de teléfono", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_ModeloTelefono, model.descripcion);
             return Redirect("~/ABM/mmarcas");
         }
 
@@ -615,7 +616,7 @@ namespace login_v6.Controllers
         {
             var registro = mm.Obtener(id);
             mm.Eliminar(id);
-            this.AvisoEliminado("el modelo de teléfono", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_ModeloTelefono, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/mmarcas");
         }
 
@@ -637,9 +638,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarubicaciontel(ubicacion_tel model)
         {
             var nuevo = !(model.id_ubicacion_tel > 0);
-            if (NombreRepetido(model, x => x.id_ubicacion_tel, x => x.nombre_ubi, "la ubicación")) { return View(nuevo ? "Crudubicaciontel" : "Editarubicaciontel", model); }
+            if (NombreRepetido(model, x => x.id_ubicacion_tel, x => x.nombre_ubi, Message.Abm_Ubicacion)) { return View(nuevo ? "Crudubicaciontel" : "Editarubicaciontel", model); }
             ut.Guardar(model);
-            this.AvisoGuardado(nuevo, "la ubicación", model.nombre_ubi);
+            this.AvisoGuardado(nuevo, Message.Abm_Ubicacion, model.nombre_ubi);
             return Redirect("~/ABM/ubicacionestel");
         }
 
@@ -655,7 +656,7 @@ namespace login_v6.Controllers
         {
             var registro = ut.Obtener(id);
             ut.Eliminar(id);
-            this.AvisoEliminado("la ubicación", registro != null ? registro.nombre_ubi : null);
+            this.AvisoEliminado(Message.Abm_Ubicacion, registro != null ? registro.nombre_ubi : null);
             return Redirect("~/ABM/ubicacionestel");
         }
 
@@ -674,9 +675,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarincidentetel(incidente_tel model)
         {
             var nuevo = !(model.id_incidente_tel > 0);
-            if (NombreRepetido(model, x => x.id_incidente_tel, x => x.nombre_incidente, "el incidente")) { return View(nuevo ? "Crudincidentetel" : "Editarincidentetel", model); }
+            if (NombreRepetido(model, x => x.id_incidente_tel, x => x.nombre_incidente, Message.Abm_Incidente)) { return View(nuevo ? "Crudincidentetel" : "Editarincidentetel", model); }
             incitel.Guardar(model);
-            this.AvisoGuardado(nuevo, "el incidente", model.nombre_incidente);
+            this.AvisoGuardado(nuevo, Message.Abm_Incidente, model.nombre_incidente);
             return Redirect("~/ABM/incidentestel");
         }
         public ActionResult Editarincidentetel(int id = 0)
@@ -689,7 +690,7 @@ namespace login_v6.Controllers
         {
             var registro = incitel.Obtener(id);
             incitel.Eliminar(id);
-            this.AvisoEliminado("el incidente", registro != null ? registro.nombre_incidente : null);
+            this.AvisoEliminado(Message.Abm_Incidente, registro != null ? registro.nombre_incidente : null);
             return Redirect("~/ABM/incidentestel");
         }
 
@@ -725,9 +726,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarinsumocam(insumo_camara model)
         {
             var nuevo = !(model.id_insumo > 0);
-            if (NombreRepetido(model, x => x.id_insumo, x => x.nombre, "el insumo")) { return View(nuevo ? "Crudinsumocam" : "EditarinsumoCam", model); }
+            if (NombreRepetido(model, x => x.id_insumo, x => x.nombre, Message.Abm_Insumo)) { return View(nuevo ? "Crudinsumocam" : "EditarinsumoCam", model); }
             insumocam.Guardar(model);
-            this.AvisoGuardado(nuevo, "el insumo", model.nombre);
+            this.AvisoGuardado(nuevo, Message.Abm_Insumo, model.nombre);
             return Redirect("~/ABM/insumosCam");
         }
 
@@ -744,7 +745,7 @@ namespace login_v6.Controllers
         {
             var registro = insumocam.Obtener(id);
             insumocam.Eliminar(id);
-            this.AvisoEliminado("el insumo", registro != null ? registro.nombre : null);
+            this.AvisoEliminado(Message.Abm_Insumo, registro != null ? registro.nombre : null);
             return Redirect("~/ABM/insumosCam");
         }
 
@@ -771,9 +772,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarmmarcacam(marca_modelo_camara model)
         {
             var nuevo = !(model.id_mmarca > 0);
-            if (NombreRepetido(model, x => x.id_mmarca, x => x.marca_modelo, "el modelo de cámara")) { return View(nuevo ? "Crudmmaarcacam" : "EditarmodeloCam", model); }
+            if (NombreRepetido(model, x => x.id_mmarca, x => x.marca_modelo, Message.Abm_ModeloCamara)) { return View(nuevo ? "Crudmmaarcacam" : "EditarmodeloCam", model); }
             modelo_cam.Guardar(model);
-            this.AvisoGuardado(nuevo, "el modelo de cámara", model.marca_modelo);
+            this.AvisoGuardado(nuevo, Message.Abm_ModeloCamara, model.marca_modelo);
             return Redirect("~/ABM/modeloCam");
         }
 
@@ -790,7 +791,7 @@ namespace login_v6.Controllers
         {
             var registro = modelo_cam.Obtener(id);
             modelo_cam.Eliminar(id);
-            this.AvisoEliminado("el modelo de cámara", registro != null ? registro.marca_modelo : null);
+            this.AvisoEliminado(Message.Abm_ModeloCamara, registro != null ? registro.marca_modelo : null);
             return Redirect("~/ABM/modeloCam");
         }
 
@@ -817,9 +818,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarubicam(ubicacion_camara model)
         {
             var nuevo = !(model.id_ubicacion_camara > 0);
-            if (NombreRepetido(model, x => x.id_ubicacion_camara, x => x.nombre, "la ubicación")) { return View(nuevo ? "Crudubicam" : "EditarubiCam", model); }
+            if (NombreRepetido(model, x => x.id_ubicacion_camara, x => x.nombre, Message.Abm_Ubicacion)) { return View(nuevo ? "Crudubicam" : "EditarubiCam", model); }
             ubi_cam.Guardar(model);
-            this.AvisoGuardado(nuevo, "la ubicación", model.nombre);
+            this.AvisoGuardado(nuevo, Message.Abm_Ubicacion, model.nombre);
             return Redirect("~/ABM/ubiCam");
         }
 
@@ -836,7 +837,7 @@ namespace login_v6.Controllers
         {
             var registro = ubi_cam.Obtener(id);
             ubi_cam.Eliminar(id);
-            this.AvisoEliminado("la ubicación", registro != null ? registro.nombre : null);
+            this.AvisoEliminado(Message.Abm_Ubicacion, registro != null ? registro.nombre : null);
             return Redirect("~/ABM/ubiCam");
         }
 
@@ -861,9 +862,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarincidentecam(incidente_camara model)
         {
             var nuevo = !(model.id_incidente > 0);
-            if (NombreRepetido(model, x => x.id_incidente, x => x.descripcion, "el incidente")) { return View(nuevo ? "Crudincidentecam" : "EditarincidenteCam", model); }
+            if (NombreRepetido(model, x => x.id_incidente, x => x.descripcion, Message.Abm_Incidente)) { return View(nuevo ? "Crudincidentecam" : "EditarincidenteCam", model); }
             incidente_cam.Guardar(model);
-            this.AvisoGuardado(nuevo, "el incidente", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_Incidente, model.descripcion);
             return Redirect("~/ABM/incidenteCam");
         }
 
@@ -878,7 +879,7 @@ namespace login_v6.Controllers
         {
             var registro = incidente_cam.Obtener(id);
             incidente_cam.Eliminar(id);
-            this.AvisoEliminado("el incidente", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_Incidente, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/incidenteCam");
         }
 
@@ -903,9 +904,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarubicacionsw(ubicacion_switch model)
         {
             var nuevo = !(model.id_ubicacion_switch > 0);
-            if (NombreRepetido(model, x => x.id_ubicacion_switch, x => x.nombre, "la ubicación")) { return View(nuevo ? "Crudubicacionsw" : "Editarubicacionsw", model); }
+            if (NombreRepetido(model, x => x.id_ubicacion_switch, x => x.nombre, Message.Abm_Ubicacion)) { return View(nuevo ? "Crudubicacionsw" : "Editarubicacionsw", model); }
             ubicacion_sw.Guardar(model);
-            this.AvisoGuardado(nuevo, "la ubicación", model.nombre);
+            this.AvisoGuardado(nuevo, Message.Abm_Ubicacion, model.nombre);
             return Redirect("~/ABM/ubicacionSW");
         }
 
@@ -920,7 +921,7 @@ namespace login_v6.Controllers
         {
             var registro = ubicacion_sw.Obtener(id);
             ubicacion_sw.Eliminar(id);
-            this.AvisoEliminado("la ubicación", registro != null ? registro.nombre : null);
+            this.AvisoEliminado(Message.Abm_Ubicacion, registro != null ? registro.nombre : null);
             return Redirect("~/ABM/ubicacionSW");
         }
 
@@ -943,9 +944,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarincidentesw(incidente_switch model)
         {
             var nuevo = !(model.id_incidente_switch > 0);
-            if (NombreRepetido(model, x => x.id_incidente_switch, x => x.descripcion, "el incidente")) { return View(nuevo ? "Crudincidentesw" : "Editarincidentesw", model); }
+            if (NombreRepetido(model, x => x.id_incidente_switch, x => x.descripcion, Message.Abm_Incidente)) { return View(nuevo ? "Crudincidentesw" : "Editarincidentesw", model); }
             incidente_sw.Guardar(model);
-            this.AvisoGuardado(nuevo, "el incidente", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_Incidente, model.descripcion);
             return Redirect("~/ABM/incidenteSW");
         }
 
@@ -960,7 +961,7 @@ namespace login_v6.Controllers
         {
             var registro = incidente_sw.Obtener(id);
             incidente_sw.Eliminar(id);
-            this.AvisoEliminado("el incidente", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_Incidente, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/incidenteSW");
         }
 
@@ -983,9 +984,9 @@ namespace login_v6.Controllers
         public ActionResult Guardarmodelosw(marca_modelo_switch model)
         {
             var nuevo = !(model.id_mmarca > 0);
-            if (NombreRepetido(model, x => x.id_mmarca, x => x.marca_modelo, "el modelo de switch")) { return View(nuevo ? "Crudmodelosw" : "Editarmodelosw", model); }
+            if (NombreRepetido(model, x => x.id_mmarca, x => x.marca_modelo, Message.Abm_ModeloSwitch)) { return View(nuevo ? "Crudmodelosw" : "Editarmodelosw", model); }
             modelo_sw.Guardar(model);
-            this.AvisoGuardado(nuevo, "el modelo de switch", model.marca_modelo);
+            this.AvisoGuardado(nuevo, Message.Abm_ModeloSwitch, model.marca_modelo);
             return Redirect("~/ABM/modeloSW");
         }
 
@@ -1000,7 +1001,7 @@ namespace login_v6.Controllers
         {
             var registro = modelo_sw.Obtener(id);
             modelo_sw.Eliminar(id);
-            this.AvisoEliminado("el modelo de switch", registro != null ? registro.marca_modelo : null);
+            this.AvisoEliminado(Message.Abm_ModeloSwitch, registro != null ? registro.marca_modelo : null);
             return Redirect("~/ABM/modeloSW");
         }
 
@@ -1023,9 +1024,9 @@ namespace login_v6.Controllers
         public ActionResult GuardarubicacionES(ubicacion_escaner model)
         {
             var nuevo = !(model.id_ubicacion_escaner > 0);
-            if (NombreRepetido(model, x => x.id_ubicacion_escaner, x => x.nombre, "la ubicación")) { return View(nuevo ? "CrudubicacionES" : "EditarubicacionES", model); }
+            if (NombreRepetido(model, x => x.id_ubicacion_escaner, x => x.nombre, Message.Abm_Ubicacion)) { return View(nuevo ? "CrudubicacionES" : "EditarubicacionES", model); }
             ubi_es.Guardar(model);
-            this.AvisoGuardado(nuevo, "la ubicación", model.nombre);
+            this.AvisoGuardado(nuevo, Message.Abm_Ubicacion, model.nombre);
             return Redirect("~/ABM/ubicacionES");
         }
 
@@ -1040,7 +1041,7 @@ namespace login_v6.Controllers
         {
             var registro = ubi_es.Obtener(id);
             ubi_es.Eliminar(id);
-            this.AvisoEliminado("la ubicación", registro != null ? registro.nombre : null);
+            this.AvisoEliminado(Message.Abm_Ubicacion, registro != null ? registro.nombre : null);
             return Redirect("~/ABM/ubicacionES");
         }
 
@@ -1065,9 +1066,9 @@ namespace login_v6.Controllers
         public ActionResult GuardarmodeloES(marca_modelo_escaner model)
         {
             var nuevo = !(model.id_marca_modelo_escaner > 0);
-            if (NombreRepetido(model, x => x.id_marca_modelo_escaner, x => x.descripcion, "el modelo de escáner")) { return View(nuevo ? "CrudmodeloES" : "EditarmodeloES", model); }
+            if (NombreRepetido(model, x => x.id_marca_modelo_escaner, x => x.descripcion, Message.Abm_ModeloEscaner)) { return View(nuevo ? "CrudmodeloES" : "EditarmodeloES", model); }
             modelo_es.Guardar(model);
-            this.AvisoGuardado(nuevo, "el modelo de escáner", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_ModeloEscaner, model.descripcion);
             return Redirect("~/ABM/modeloES");
         }
 
@@ -1082,7 +1083,7 @@ namespace login_v6.Controllers
         {
             var registro = modelo_es.Obtener(id);
             modelo_es.Eliminar(id);
-            this.AvisoEliminado("el modelo de escáner", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_ModeloEscaner, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/modeloES");
         }
 
@@ -1109,9 +1110,9 @@ namespace login_v6.Controllers
         public ActionResult GuardarincidenteES(incidente_escaner model)
         {
             var nuevo = !(model.id_incidente_escaner > 0);
-            if (NombreRepetido(model, x => x.id_incidente_escaner, x => x.descripcion, "el incidente")) { return View(nuevo ? "CrudincidenteES" : "EditarincidenteES", model); }
+            if (NombreRepetido(model, x => x.id_incidente_escaner, x => x.descripcion, Message.Abm_Incidente)) { return View(nuevo ? "CrudincidenteES" : "EditarincidenteES", model); }
             incidente_es.Guardar(model);
-            this.AvisoGuardado(nuevo, "el incidente", model.descripcion);
+            this.AvisoGuardado(nuevo, Message.Abm_Incidente, model.descripcion);
             return Redirect("~/ABM/incidenteES");
         }
 
@@ -1126,7 +1127,7 @@ namespace login_v6.Controllers
         {
             var registro = incidente_es.Obtener(id);
             incidente_es.Eliminar(id);
-            this.AvisoEliminado("el incidente", registro != null ? registro.descripcion : null);
+            this.AvisoEliminado(Message.Abm_Incidente, registro != null ? registro.descripcion : null);
             return Redirect("~/ABM/incidenteES");
         }
 
@@ -1152,9 +1153,9 @@ namespace login_v6.Controllers
         public ActionResult GuardarProveedor(Proveedor model)
         {
             var nuevo = !(model.id > 0);
-            if (NombreRepetido(model, x => x.id, x => x.nombre, "el proveedor")) { return View(nuevo ? "CrudProveedor" : "EditarProveedor", model); }
+            if (NombreRepetido(model, x => x.id, x => x.nombre, Message.Abm_Proveedor)) { return View(nuevo ? "CrudProveedor" : "EditarProveedor", model); }
             proveedor.Guardar(model);
-            this.AvisoGuardado(nuevo, "el proveedor", model.nombre);
+            this.AvisoGuardado(nuevo, Message.Abm_Proveedor, model.nombre);
             return Redirect("~/ABM/proveedores");
         }
 
@@ -1169,7 +1170,7 @@ namespace login_v6.Controllers
         {
             var registro = proveedor.Obtener(id);
             proveedor.Eliminar(id);
-            this.AvisoEliminado("el proveedor", registro != null ? registro.nombre : null);
+            this.AvisoEliminado(Message.Abm_Proveedor, registro != null ? registro.nombre : null);
             return Redirect("~/ABM/proveedores");
         }
 

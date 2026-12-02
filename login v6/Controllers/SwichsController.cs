@@ -8,6 +8,7 @@ using Model;
 using Negocio.Dominio;
 using Negocio.DTO;
 using Negocio.Servicio;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -74,7 +75,7 @@ namespace login_v6.Controllers
 
             audit_dom.Guardar(audit);
             //---//
-            this.AvisoExito("Se guardaron los cambios del switch" + Avisos.Nombre(deta.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Comun_CambiosGuardados, "del switch", Avisos.Nombre(deta.descripcion)));
             return Redirect("~/Swichs/Index");
         }
 
@@ -97,7 +98,7 @@ namespace login_v6.Controllers
 
             audit_dom.Guardar(audit);
             //---//
-            this.AvisoExito("Se dio de baja el switch" + Avisos.Nombre(switc.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Equipo_DadoDeBaja, "el switch", Avisos.Nombre(switc.descripcion)));
             return Redirect("~/Swichs/Index");
         }
 

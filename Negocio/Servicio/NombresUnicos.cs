@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using Model;
+using Negocio.Recursos;
 
 namespace Negocio.Servicio
 {
@@ -80,14 +81,14 @@ namespace Negocio.Servicio
             string que;
             switch (tipo)
             {
-                case "computadora": que = "una computadora"; break;
-                case "camara": que = "una cámara"; break;
-                case "switch": que = "un switch"; break;
-                case "escaner": que = "un escáner"; break;
-                case "telefono": que = "un teléfono"; break;
-                default: que = "un equipo"; break;
+                case "computadora": que = Message.Equipo_UnaComputadora; break;
+                case "camara": que = Message.Equipo_UnaCamara; break;
+                case "switch": que = Message.Equipo_UnSwitch; break;
+                case "escaner": que = Message.Equipo_UnEscaner; break;
+                case "telefono": que = Message.Equipo_UnTelefono; break;
+                default: que = Message.Equipo_UnEquipo; break;
             }
-            return "Ya existe " + que + " con el nombre «" + existente.Trim() + "». Usá otro nombre.";
+            return string.Format(Message.Equipo_NombreRepetido, que, existente.Trim());
         }
 
         /// <summary>x => x.fecha_baja == null, si la tabla tiene esa columna.</summary>

@@ -8,6 +8,7 @@ using Negocio.Dominio;
 using Model;
 using Negocio.Servicio;
 using Negocio.DTO;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -157,7 +158,7 @@ namespace login_v6.Controllers
             audit_dom.Guardar(audit);
             //---//
 
-            this.AvisoExito("Se dio de baja la computadora" + Avisos.Nombre(pc.nombre) + ".");
+            this.AvisoExito(string.Format(Message.Equipo_DadoDeBaja, "la computadora", Avisos.Nombre(pc.nombre)));
             return Redirect("~/Computadora/Index");
         }
 
@@ -170,15 +171,15 @@ namespace login_v6.Controllers
         public ActionResult MoverUbicacion(int id, int idUbicacion)
         {
             var detalle = new detallepc_dominio().Obtener(id);
-            if (detalle == null || detalle.pc_id == null) { return this.ErrorJson(404, "La computadora ya no existe."); }
+            if (detalle == null || detalle.pc_id == null) { return this.ErrorJson(404, Message.Equipo_ComputadoraNoExiste); }
             var idPc = detalle.pc_id.Value;
 
             var destino = new ubicacionpc_dominio().Obtener(idUbicacion);
-            if (destino == null || destino.fecha_baja != null) { return this.ErrorJson(400, "Elegí una ubicación válida."); }
+            if (destino == null || destino.fecha_baja != null) { return this.ErrorJson(400, Message.Comun_ElegirUbicacionValida); }
 
             var actual = new ubicacionpc_pc_dominio().ObtenerUbicacion(idPc);
-            if (actual == null || actual.ubicacionpc_id == null) { return this.ErrorJson(400, "La computadora no tiene una ubicación cargada."); }
-            if (actual.ubicacionpc_id == idUbicacion) { return this.ErrorJson(400, "La computadora ya está en " + destino.nombre + "."); }
+            if (actual == null || actual.ubicacionpc_id == null) { return this.ErrorJson(400, Message.Equipo_ComputadoraSinUbicacion); }
+            if (actual.ubicacionpc_id == idUbicacion) { return this.ErrorJson(400, string.Format(Message.Equipo_ComputadoraYaEstaEn, destino.nombre)); }
 
             new detallepc_dominio().mover(actual.ubicacionpc_id.Value, idUbicacion, idPc);
             new auditoria_dominio().Guardar(new Auditoria
@@ -190,7 +191,7 @@ namespace login_v6.Controllers
             return Json(new
             {
                 ok = true,
-                mensaje = "Se movió la computadora" + Avisos.Nombre(equipo != null ? equipo.nombre : null) + " a " + destino.nombre + ".",
+                mensaje = string.Format(Message.Equipo_Movido, "la computadora", Avisos.Nombre(equipo != null ? equipo.nombre : null), destino.nombre),
                 ubicacion = destino.nombre,
                 fecha = DateTime.Today.ToString("dd/MM/yyyy")
             });
@@ -236,7 +237,9 @@ namespace login_v6.Controllers
 
             var equipo = new pc_dominio().Obtener(id_pc);
             var destino = new ubicacionpc_dominio().Obtener(id_nueva_ubicacion);
-            this.AvisoExito("Se movió la computadora" + Avisos.Nombre(equipo != null ? equipo.nombre : null) + (destino != null ? " a " + destino.nombre : "") + ".");
+            this.AvisoExito(destino != null
+                ? string.Format(Message.Equipo_Movido, "la computadora", Avisos.Nombre(equipo != null ? equipo.nombre : null), destino.nombre)
+                : string.Format(Message.Equipo_MovidoSinDestino, "la computadora", Avisos.Nombre(equipo != null ? equipo.nombre : null)));
             return Redirect("~/Computadora/Index");
 
         }
@@ -305,7 +308,7 @@ namespace login_v6.Controllers
             audit_dom.Guardar(audit);
             //---//
 
-            this.AvisoExito("Se guardaron los cambios de la computadora" + Avisos.Nombre(modelo.nombre_pc) + ".");
+            this.AvisoExito(string.Format(Message.Comun_CambiosGuardados, "de la computadora", Avisos.Nombre(modelo.nombre_pc)));
             return Redirect("~/Computadora/Index");
 
         }

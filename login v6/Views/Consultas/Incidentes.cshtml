@@ -59,7 +59,7 @@
                         <div class="sgei-acciones">
                             <a class="sgei-accion sgei-accion-info" title="Ver detalle" aria-label="Ver detalle" href="@Url.Action("VerIncidente", new { tipo = i.Tipo, id = i.Id })" data-spinner><i class="bi bi-eye" aria-hidden="true"></i></a>
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="@Url.Action("EditarIncidente", new { tipo = i.Tipo, id = i.Id })" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Action("EliminarIncidente", new { tipo = i.Tipo, id = i.Id }), "¿Eliminar el incidente «" + i.Incidente + "» de " + TiposEquipo.ConArticulo(i.Tipo) + " «" + i.Equipo + "»?")
+                            @Html.BotonEliminar(Url.Action("EliminarIncidente", new { tipo = i.Tipo, id = i.Id }), string.Format(Message.Incidente_ConfirmarEliminarDeEquipo, i.Incidente, TiposEquipo.ConArticulo(i.Tipo), i.Equipo))
                         </div>
                     </td>
                 </tr>

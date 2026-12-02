@@ -8,6 +8,7 @@ using login_v6.Helpers;
 using Negocio.Dominio;
 using Model;
 using Negocio.DTO;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -99,7 +100,7 @@ namespace login_v6.Controllers
 
             audit_dom.Guardar(audit);
             //---//
-            this.AvisoExito("Se guardaron los cambios de la impresora" + Avisos.Nombre(impresora.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Comun_CambiosGuardados, "de la impresora", Avisos.Nombre(impresora.descripcion)));
             return Redirect("~/Home/Index");
 
         }

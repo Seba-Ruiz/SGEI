@@ -8,6 +8,7 @@ using Model;
 using Negocio.Dominio;
 using Negocio.DTO;
 using Negocio.Servicio;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -72,7 +73,7 @@ namespace login_v6.Controllers
             audit_dom.Guardar(audit);
             //---//
 
-            this.AvisoExito("Se guardaron los cambios de la cámara" + Avisos.Nombre(deta.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Comun_CambiosGuardados, "de la cámara", Avisos.Nombre(deta.descripcion)));
             return Redirect("~/Camara/Index");
         }
 
@@ -95,7 +96,7 @@ namespace login_v6.Controllers
 
             audit_dom.Guardar(audit);
             //---//
-            this.AvisoExito("Se dio de baja la cámara" + Avisos.Nombre(camara.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Equipo_DadoDeBaja, "la cámara", Avisos.Nombre(camara.descripcion)));
             return Redirect("~/Camara/Index");
         }
     }
