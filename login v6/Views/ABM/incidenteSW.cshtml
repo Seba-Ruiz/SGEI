@@ -31,7 +31,7 @@
                     <td>
                         <div class="sgei-acciones">
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="~/ABM/Editarincidentesw/@a.id_incidente_switch" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminarincidentesw/" + a.id_incidente_switch), "¿Eliminar el incidente «" + a.descripcion + "»?")
+                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminarincidentesw/" + a.id_incidente_switch), string.Format(Message.Comun_ConfirmarEliminar, Message.Abm_Incidente, a.descripcion))
                         </div>
                     </td>
                 </tr>

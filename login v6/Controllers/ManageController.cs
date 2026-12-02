@@ -10,6 +10,7 @@ using login_v6.Models;
 using System.Security.Claims;
 using Microsoft.AspNet.Identity.EntityFramework;
 using Negocio.Dominio;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -118,21 +119,21 @@ namespace login_v6.Controllers
             telefono = (telefono ?? "").Trim();
 
             var errores = new System.Collections.Generic.Dictionary<string, string>();
-            if (nombre.Length == 0) { errores["nombre"] = "Indicá tu nombre."; }
-            else if (nombre.Length > MiCuentaViewModel.LargoNombre) { errores["nombre"] = "Máximo " + MiCuentaViewModel.LargoNombre + " caracteres."; }
-            if (apellido.Length == 0) { errores["apellido"] = "Indicá tu apellido."; }
-            else if (apellido.Length > MiCuentaViewModel.LargoNombre) { errores["apellido"] = "Máximo " + MiCuentaViewModel.LargoNombre + " caracteres."; }
-            if (telefono.Length > MiCuentaViewModel.LargoTelefono) { errores["telefono"] = "Máximo " + MiCuentaViewModel.LargoTelefono + " caracteres."; }
+            if (nombre.Length == 0) { errores["nombre"] = Message.Cuenta_IndicarNombre; }
+            else if (nombre.Length > MiCuentaViewModel.LargoNombre) { errores["nombre"] = string.Format(Message.Comun_MaximoCaracteres, MiCuentaViewModel.LargoNombre); }
+            if (apellido.Length == 0) { errores["apellido"] = Message.Cuenta_IndicarApellido; }
+            else if (apellido.Length > MiCuentaViewModel.LargoNombre) { errores["apellido"] = string.Format(Message.Comun_MaximoCaracteres, MiCuentaViewModel.LargoNombre); }
+            if (telefono.Length > MiCuentaViewModel.LargoTelefono) { errores["telefono"] = string.Format(Message.Comun_MaximoCaracteres, MiCuentaViewModel.LargoTelefono); }
             else if (telefono.Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(telefono, @"^[0-9+()\-\s]+$"))
             {
-                errores["telefono"] = "Solo números, espacios, guiones, paréntesis y +.";
+                errores["telefono"] = Message.Cuenta_TelefonoInvalido;
             }
 
             if (errores.Count > 0)
             {
                 Response.StatusCode = 400;
                 Response.TrySkipIisCustomErrors = true;
-                return Json(new { ok = false, mensaje = "Revisá los datos marcados.", errores });
+                return Json(new { ok = false, mensaje = Message.Comun_RevisarDatos, errores });
             }
 
             var id = User.Identity.GetUserId();
@@ -140,14 +141,14 @@ namespace login_v6.Controllers
             {
                 Response.StatusCode = 404;
                 Response.TrySkipIisCustomErrors = true;
-                return Json(new { ok = false, mensaje = "No se encontró tu usuario." });
+                return Json(new { ok = false, mensaje = Message.Cuenta_UsuarioNoEncontrado });
             }
             login_v6.Helpers.UsuarioActual.Olvidar(id);
             var actual = login_v6.Helpers.UsuarioActual.Datos(User);
             return Json(new
             {
                 ok = true,
-                mensaje = "Se guardaron los datos de tu cuenta.",
+                mensaje = Message.Cuenta_DatosGuardados,
                 nombre = actual != null ? actual.Nombre : nombre + " " + apellido,
                 iniciales = actual != null ? actual.Iniciales : "?"
             });
@@ -291,7 +292,7 @@ namespace login_v6.Controllers
                 return RedirectToAction("Index", new { Message = ManageMessageId.AddPhoneSuccess });
             }
             // Si llegamos a este punto, es que se ha producido un error, volvemos a mostrar el formulario
-            ModelState.AddModelError("", "No se ha podido comprobar el teléfono");
+            ModelState.AddModelError("", Message.Cuenta_TelefonoNoVerificado);
             return View(model);
         }
 

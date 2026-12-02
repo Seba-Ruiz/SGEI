@@ -117,7 +117,7 @@
                     mostrarCantidad(r.cantidad);
                 })
                 .fail(function () {
-                    SGEI.mostrarAviso("No se pudo marcar la notificación como leída.", "error");
+                    SGEI.mostrarAviso(SGEI.mensaje("Js_NotificacionNoMarcada"), "error");
                 })
                 .always(function () { $item.find("[data-leer]").prop("disabled", false); });
         });
@@ -132,7 +132,7 @@
                     $(document).trigger("sgei:notificaciones-leidas");
                 })
                 .fail(function () {
-                    SGEI.mostrarAviso("No se pudieron marcar las notificaciones como leídas.", "error");
+                    SGEI.mostrarAviso(SGEI.mensaje("Js_NotificacionesNoMarcadas"), "error");
                 })
                 .always(function () { $b.prop("disabled", false); });
         });

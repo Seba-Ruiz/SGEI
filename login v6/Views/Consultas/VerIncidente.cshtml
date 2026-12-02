@@ -124,7 +124,7 @@
                                     <a href="@Url.Action("Foto", new { id = f })" target="_blank" rel="noopener" title="Ver en tamaño completo">
                                         <img src="@Url.Action("Foto", new { id = f })" alt="Foto del incidente" loading="lazy" />
                                     </a>
-                                    @Html.BotonEliminar(Url.Action("EliminarFoto", new { id = f }), "¿Eliminar esta foto?")
+                                    @Html.BotonEliminar(Url.Action("EliminarFoto", new { id = f }), Message.Incidente_ConfirmarEliminarFoto)
                                 </figure>
                             }
                         </div>
@@ -132,7 +132,7 @@
                 }
             </div>
             <div class="card-footer">
-                @Html.BotonEliminar(Url.Action("EliminarIncidente", new { tipo = i.Tipo, id = i.Id }), "¿Eliminar este incidente con sus observaciones e historial?")
+                @Html.BotonEliminar(Url.Action("EliminarIncidente", new { tipo = i.Tipo, id = i.Id }), Message.Incidente_ConfirmarEliminar)
             </div>
         </div>
     </div>
@@ -179,7 +179,7 @@
                                     {
                                         <span class="sgei-mensaje-acciones">
                                             <button type="button" class="btn btn-link btn-sm p-0" data-editar-comentario="@a.Id"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</button>
-                                            @using (Html.BeginForm("EliminarObservacion", "Consultas", new { id = a.Id }, FormMethod.Post, new { @class = "d-inline", data_confirmar = "¿Eliminar tu observación? No se puede deshacer." }))
+                                            @using (Html.BeginForm("EliminarObservacion", "Consultas", new { id = a.Id }, FormMethod.Post, new { @class = "d-inline", data_confirmar = Message.Observacion_ConfirmarEliminar }))
                                             {
                                                 @Html.AntiForgeryToken()
                                                 <button type="submit" class="btn btn-link btn-sm p-0 text-danger"><i class="bi bi-trash me-1" aria-hidden="true"></i>Eliminar</button>

@@ -7,6 +7,7 @@ using System.Web.Mvc;
 using login_v6.Helpers;
 using Negocio.DTO;
 using Negocio.Servicio;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -51,27 +52,27 @@ namespace login_v6.Controllers
             if (!TiposEquipo.EsValido(f.Tipo)) { return HttpNotFound(); }
             var esImpresora = f.Tipo == TiposEquipo.Impresora;
 
-            if (f.EquipoId == null) { ModelState.AddModelError("EquipoId", "Elegí el equipo."); }
+            if (f.EquipoId == null) { ModelState.AddModelError("EquipoId", Message.Comun_ElegirEquipo); }
             if (esImpresora)
             {
                 f.IncidenteId = null;
-                if (string.IsNullOrWhiteSpace(f.IncidenteTexto)) { ModelState.AddModelError("IncidenteTexto", "Describí el incidente."); }
-                else if (f.IncidenteTexto.Trim().Length > TiposEquipo.LargoTexto) { ModelState.AddModelError("IncidenteTexto", "Máximo " + TiposEquipo.LargoTexto + " caracteres."); }
+                if (string.IsNullOrWhiteSpace(f.IncidenteTexto)) { ModelState.AddModelError("IncidenteTexto", Message.Incidente_DescribirIncidente); }
+                else if (f.IncidenteTexto.Trim().Length > TiposEquipo.LargoTexto) { ModelState.AddModelError("IncidenteTexto", string.Format(Message.Comun_MaximoCaracteres, TiposEquipo.LargoTexto)); }
             }
             else
             {
                 f.IncidenteTexto = null;
-                if (f.IncidenteId == null) { ModelState.AddModelError("IncidenteId", "Elegí el incidente."); }
+                if (f.IncidenteId == null) { ModelState.AddModelError("IncidenteId", Message.Incidente_ElegirIncidente); }
             }
             ValidarFechas(f.FechaIncidente, f.FechaAccion, "FechaIncidente", "FechaAccion");
-            if (string.IsNullOrWhiteSpace(f.Accion)) { ModelState.AddModelError("Accion", "Indicá la acción realizada."); }
-            else if (f.Accion.Trim().Length > TiposEquipo.LargoAccion(f.Tipo)) { ModelState.AddModelError("Accion", "Máximo " + TiposEquipo.LargoAccion(f.Tipo) + " caracteres."); }
+            if (string.IsNullOrWhiteSpace(f.Accion)) { ModelState.AddModelError("Accion", Message.Incidente_IndicarAccion); }
+            else if (f.Accion.Trim().Length > TiposEquipo.LargoAccion(f.Tipo)) { ModelState.AddModelError("Accion", string.Format(Message.Comun_MaximoCaracteres, TiposEquipo.LargoAccion(f.Tipo))); }
 
             byte[] contenidoFoto = null;
             if (esImpresora && foto != null && foto.ContentLength > 0)
             {
-                if (!(foto.ContentType ?? "").StartsWith("image/", StringComparison.OrdinalIgnoreCase)) { ModelState.AddModelError("foto", "La foto tiene que ser una imagen (JPG, PNG, ...)."); }
-                else if (foto.ContentLength > MaximoFotoBytes) { ModelState.AddModelError("foto", "La foto no puede pesar más de 5 MB."); }
+                if (!(foto.ContentType ?? "").StartsWith("image/", StringComparison.OrdinalIgnoreCase)) { ModelState.AddModelError("foto", Message.Incidente_FotoNoEsImagen); }
+                else if (foto.ContentLength > MaximoFotoBytes) { ModelState.AddModelError("foto", Message.Incidente_FotoMuyPesada); }
                 else
                 {
                     using (var ms = new MemoryStream())
@@ -97,8 +98,8 @@ namespace login_v6.Controllers
 
             var de = TiposEquipo.ConArticulo(f.Tipo);
             this.AvisoExito(nuevo
-                ? "Se cargó el incidente en " + de + Avisos.Nombre(equipo) + (contenidoFoto != null ? ", con su foto." : ".")
-                : "Se guardaron los cambios del incidente de " + de + Avisos.Nombre(equipo) + (contenidoFoto != null ? " y se agregó la foto." : "."));
+                ? string.Format(contenidoFoto != null ? Message.Incidente_CargadoConFoto : Message.Incidente_Cargado, de, Avisos.Nombre(equipo))
+                : string.Format(contenidoFoto != null ? Message.Incidente_GuardadoConFoto : Message.Incidente_Guardado, de, Avisos.Nombre(equipo)));
             // Al editar se vuelve al detalle, donde queda el cambio en el historial.
             return nuevo ? RedirectToAction("Incidentes") : RedirectToAction("VerIncidente", new { tipo = f.Tipo, id });
         }
@@ -129,7 +130,7 @@ namespace login_v6.Controllers
             }
             var idObservacion = servicio.Observar(tipo, id, UsuarioId, texto);
             if (idObservacion == null) { return HttpNotFound(); }
-            this.AvisoExito("Se agregó tu observación al incidente.");
+            this.AvisoExito(Message.Observacion_Agregada);
             return Redirect(Url.Action("VerIncidente", new { tipo, id }) + "#observacion-" + idObservacion);
         }
 
@@ -141,7 +142,7 @@ namespace login_v6.Controllers
             if (incidente == null) { return RedirectToAction("Incidentes"); }
             var error = ValidarObservacion(texto) ?? servicio.EditarObservacion(id, UsuarioId, texto);
             if (error != null) { TempData["incidente.error"] = error; }
-            else { this.AvisoExito("Se guardaron los cambios de tu observación."); }
+            else { this.AvisoExito(Message.Observacion_Guardada); }
             return Redirect(Url.Action("VerIncidente", new { tipo = incidente.Item1, id = incidente.Item2 }) + "#observacion-" + id);
         }
 
@@ -152,7 +153,7 @@ namespace login_v6.Controllers
             if (incidente == null) { return RedirectToAction("Incidentes"); }
             var error = servicio.EliminarObservacion(id, UsuarioId);
             if (error != null) { TempData["incidente.error"] = error; }
-            else { this.AvisoExito("Se eliminó tu observación."); }
+            else { this.AvisoExito(Message.Observacion_Eliminada); }
             return Redirect(Url.Action("VerIncidente", new { tipo = incidente.Item1, id = incidente.Item2 }) + "#actividad");
         }
 
@@ -161,8 +162,8 @@ namespace login_v6.Controllers
 
         private static string ValidarObservacion(string texto)
         {
-            if (HtmlSeguro.EstaVacio(texto)) { return "Escribí la observación."; }
-            if (texto.Length > LargoMaximoHtml) { return "La observación es demasiado grande (revisá el tamaño de las imágenes)."; }
+            if (HtmlSeguro.EstaVacio(texto)) { return Message.Observacion_Vacia; }
+            if (texto.Length > LargoMaximoHtml) { return Message.Observacion_MuyGrande; }
             return null;
         }
 
@@ -175,7 +176,7 @@ namespace login_v6.Controllers
             var equipo = servicio.EliminarIncidente(tipo, id, User.Identity.Name);
             if (equipo != null)
             {
-                this.AvisoExito("Se eliminó el incidente de " + TiposEquipo.ConArticulo(tipo) + Avisos.Nombre(equipo) + ".");
+                this.AvisoExito(string.Format(Message.Incidente_Eliminado, TiposEquipo.ConArticulo(tipo), Avisos.Nombre(equipo)));
             }
             return RedirectToAction("Incidentes");
         }
@@ -193,7 +194,7 @@ namespace login_v6.Controllers
             var incidente = servicio.EliminarFoto(id);
             if (incidente == null) { return HttpNotFound(); }
             servicio.RegistrarFoto(incidente.Value, UsuarioId, false);
-            this.AvisoExito("Se eliminó la foto del incidente.");
+            this.AvisoExito(Message.Incidente_FotoEliminada);
             return RedirectToAction("VerIncidente", new { tipo = TiposEquipo.Impresora, id = incidente });
         }
 
@@ -245,14 +246,14 @@ namespace login_v6.Controllers
         public ActionResult GuardarInsumo(DTO_InsumoFormulario f)
         {
             if (!TiposEquipo.ConInsumos.Contains(f.Tipo)) { return HttpNotFound(); }
-            if (f.EquipoId == null) { ModelState.AddModelError("EquipoId", "Elegí el equipo."); }
-            if (f.InsumoId == null) { ModelState.AddModelError("InsumoId", "Elegí el insumo."); }
-            if (f.Fecha == null) { ModelState.AddModelError("Fecha", "Indicá la fecha de colocación."); }
-            else if (f.Fecha.Value.Date > DateTime.Today) { ModelState.AddModelError("Fecha", "La fecha no puede ser posterior a hoy."); }
+            if (f.EquipoId == null) { ModelState.AddModelError("EquipoId", Message.Comun_ElegirEquipo); }
+            if (f.InsumoId == null) { ModelState.AddModelError("InsumoId", Message.Insumo_ElegirInsumo); }
+            if (f.Fecha == null) { ModelState.AddModelError("Fecha", Message.Insumo_IndicarFechaColocacion); }
+            else if (f.Fecha.Value.Date > DateTime.Today) { ModelState.AddModelError("Fecha", Message.Comun_FechaPosteriorAHoy); }
             if (f.Tipo == TiposEquipo.Computadora)
             {
-                if (string.IsNullOrWhiteSpace(f.NroSerie)) { ModelState.AddModelError("NroSerie", "Indicá el número de serie."); }
-                else if (f.NroSerie.Trim().Length > TiposEquipo.LargoTexto) { ModelState.AddModelError("NroSerie", "Máximo " + TiposEquipo.LargoTexto + " caracteres."); }
+                if (string.IsNullOrWhiteSpace(f.NroSerie)) { ModelState.AddModelError("NroSerie", Message.Insumo_IndicarNroSerie); }
+                else if (f.NroSerie.Trim().Length > TiposEquipo.LargoTexto) { ModelState.AddModelError("NroSerie", string.Format(Message.Comun_MaximoCaracteres, TiposEquipo.LargoTexto)); }
             }
             else
             {
@@ -272,8 +273,8 @@ namespace login_v6.Controllers
 
             var de = TiposEquipo.ConArticulo(f.Tipo);
             this.AvisoExito(nuevo
-                ? "Se registró el insumo" + Avisos.Nombre(insumo) + " en " + de + Avisos.Nombre(equipo) + "."
-                : "Se guardaron los cambios del insumo" + Avisos.Nombre(insumo) + " de " + de + Avisos.Nombre(equipo) + ".");
+                ? string.Format(Message.Insumo_Registrado, Avisos.Nombre(insumo), de, Avisos.Nombre(equipo))
+                : string.Format(Message.Insumo_Guardado, Avisos.Nombre(insumo), de, Avisos.Nombre(equipo)));
             return RedirectToAction("Insumos");
         }
 
@@ -290,7 +291,7 @@ namespace login_v6.Controllers
             var insumo = servicio.EliminarInsumo(tipo, id, User.Identity.Name);
             if (insumo != null)
             {
-                this.AvisoExito("Se eliminó el insumo" + Avisos.Nombre(insumo) + " y se devolvió 1 unidad al stock.");
+                this.AvisoExito(string.Format(Message.Insumo_Eliminado, Avisos.Nombre(insumo)));
             }
             return RedirectToAction("Insumos");
         }
@@ -331,14 +332,15 @@ namespace login_v6.Controllers
         {
             var equipo = TiposEquipo.EsValido(r.Tipo) ? servicio.EquipoDeBaja(r.Tipo, r.Id) : null;
             if (equipo == null) { return HttpNotFound(); }
-            if (r.UbicacionId == null) { ModelState.AddModelError("UbicacionId", "Elegí la ubicación."); }
-            if (r.Fecha == null) { ModelState.AddModelError("Fecha", "Indicá la fecha."); }
+            if (r.UbicacionId == null) { ModelState.AddModelError("UbicacionId", Message.Comun_ElegirUbicacion); }
+            if (r.Fecha == null) { ModelState.AddModelError("Fecha", Message.Comun_IndicarFecha); }
             if (!ModelState.IsValid) { return FormularioReactivacion(r, equipo); }
 
             var nombre = servicio.Reactivar(r, User.Identity.Name);
             var ubicacion = servicio.Ubicaciones(r.Tipo).Where(u => u.Id == r.UbicacionId).Select(u => u.Texto).FirstOrDefault();
-            this.AvisoExito("Se volvió a dar de alta " + TiposEquipo.ConArticulo(r.Tipo) + Avisos.Nombre(nombre)
-                            + (ubicacion != null ? " en " + ubicacion : "") + ".");
+            this.AvisoExito(ubicacion != null
+                ? string.Format(Message.Equipo_ReactivadoEn, TiposEquipo.ConArticulo(r.Tipo), Avisos.Nombre(nombre), ubicacion)
+                : string.Format(Message.Equipo_Reactivado, TiposEquipo.ConArticulo(r.Tipo), Avisos.Nombre(nombre)));
             return RedirectToAction("Bajas");
         }
 
@@ -353,10 +355,10 @@ namespace login_v6.Controllers
 
         private void ValidarFechas(DateTime? desde, DateTime? hasta, string campoDesde, string campoHasta)
         {
-            if (desde == null) { ModelState.AddModelError(campoDesde, "Indicá la fecha del incidente."); }
-            else if (desde.Value.Date > DateTime.Today) { ModelState.AddModelError(campoDesde, "La fecha no puede ser posterior a hoy."); }
-            if (hasta == null) { ModelState.AddModelError(campoHasta, "Indicá la fecha de la acción."); }
-            else if (desde != null && hasta.Value.Date < desde.Value.Date) { ModelState.AddModelError(campoHasta, "No puede ser anterior a la fecha del incidente."); }
+            if (desde == null) { ModelState.AddModelError(campoDesde, Message.Incidente_IndicarFecha); }
+            else if (desde.Value.Date > DateTime.Today) { ModelState.AddModelError(campoDesde, Message.Comun_FechaPosteriorAHoy); }
+            if (hasta == null) { ModelState.AddModelError(campoHasta, Message.Incidente_IndicarFechaAccion); }
+            else if (desde != null && hasta.Value.Date < desde.Value.Date) { ModelState.AddModelError(campoHasta, Message.Incidente_AccionAnteriorAlIncidente); }
         }
 
         private static List<string> UbicacionesDe(IEnumerable<string> ubicaciones)

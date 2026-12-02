@@ -8,6 +8,7 @@ using Model;
 using Negocio.Dominio;
 using Negocio.DTO;
 using Negocio.Servicio;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -83,7 +84,7 @@ namespace login_v6.Controllers
             audit_dom.Guardar(audit);
             //---//
 
-            this.AvisoExito("Se guardaron los cambios del teléfono" + Avisos.Nombre(deta.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Comun_CambiosGuardados, "del teléfono", Avisos.Nombre(deta.descripcion)));
             return Redirect("~/Telefonos/Index");
         }
         public ActionResult Baja(int id)
@@ -105,7 +106,7 @@ namespace login_v6.Controllers
 
             audit_dom.Guardar(audit);
             //---//
-            this.AvisoExito("Se dio de baja el teléfono" + Avisos.Nombre(telefono.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Equipo_DadoDeBaja, "el teléfono", Avisos.Nombre(telefono.descripcion)));
             return Redirect("~/Telefonos/Index");
         }
 

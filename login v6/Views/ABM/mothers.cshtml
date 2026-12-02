@@ -31,7 +31,7 @@
                     <td>
                         <div class="sgei-acciones">
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="~/ABM/Editarmoth/@a.id_mother" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminarmoth/" + a.id_mother), "¿Eliminar la placa madre «" + a.descripcion + "»?")
+                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminarmoth/" + a.id_mother), string.Format(Message.Comun_ConfirmarEliminar, Message.Abm_PlacaMadre, a.descripcion))
                         </div>
                     </td>
                 </tr>

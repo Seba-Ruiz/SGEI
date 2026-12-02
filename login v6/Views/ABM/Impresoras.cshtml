@@ -33,7 +33,7 @@
                     <td>
                         <div class="sgei-acciones">
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="~/ABM/EditarImpresora/@a.id" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Content("~/ABM/EliminarImpresora/" + a.id), "¿Eliminar el modelo «" + a.marca_modelo + "»?")
+                            @Html.BotonEliminar(Url.Content("~/ABM/EliminarImpresora/" + a.id), string.Format(Message.Comun_ConfirmarEliminar, Message.Abm_ModeloImpresora, a.marca_modelo))
                         </div>
                     </td>
                 </tr>

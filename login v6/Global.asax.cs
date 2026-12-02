@@ -19,6 +19,9 @@ namespace login_v6
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+
+            // Corre en segundo plano las consultas más usadas para que la primera pantalla no tarde (App_Start/Calentamiento.cs).
+            Calentamiento.Iniciar();
         }
     }
 }

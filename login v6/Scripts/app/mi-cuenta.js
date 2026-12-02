@@ -77,7 +77,7 @@
                     $("[data-usuario-nombre]").text(r.nombre);
                     $("[data-usuario-iniciales]").text(r.iniciales);
                     modo("ver");
-                    SGEI.mostrarAviso(r.mensaje || "Se guardaron los datos de tu cuenta.");
+                    SGEI.mostrarAviso(r.mensaje);
                 })
                 .fail(function (xhr) {
                     var r = xhr.responseJSON || {};
@@ -86,7 +86,7 @@
                         $form.find("[data-error='" + campo + "']").text(mensaje);
                     });
                     $form.find(".is-invalid").first().trigger("focus");
-                    SGEI.mostrarAviso(r.mensaje || "No se pudieron guardar los datos. Probá de nuevo.", "error");
+                    SGEI.mostrarAviso(r.mensaje || SGEI.mensaje("Js_CuentaNoGuardada"), "error");
                 })
                 .always(function () { $boton.prop("disabled", false); });
         });

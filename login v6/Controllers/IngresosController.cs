@@ -7,6 +7,7 @@ using login_v6.Helpers;
 using Model;
 using Negocio.Dominio;
 using Negocio.DTO;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -92,7 +93,7 @@ namespace login_v6.Controllers
                 insumo.cantidad = insumo.cantidad + Convert.ToInt32(cantidad);
                 insu.Guardar(insumo);
 
-                this.AvisoExito("Se registró el ingreso de " + (Convert.ToInt32(cantidad) == 1 ? "1 unidad" : cantidad + " unidades") + " de" + Avisos.Nombre(insumo.nombre) + " (comprobante " + od + ").");
+                this.AvisoExito(string.Format(Message.Ingreso_Registrado, Convert.ToInt32(cantidad) == 1 ? Message.Ingreso_UnaUnidad : string.Format(Message.Ingreso_Unidades, cantidad), Avisos.Nombre(insumo.nombre), od));
                 return Redirect("~/Ingresos/VerIngresoImpresora");
             }
            
@@ -146,7 +147,7 @@ namespace login_v6.Controllers
                 insumo.cantidad = insumo.cantidad + Convert.ToInt32(cantidad);
                 insu.Guardar(insumo);
 
-                this.AvisoExito("Se registró el ingreso de " + (Convert.ToInt32(cantidad) == 1 ? "1 unidad" : cantidad + " unidades") + " de" + Avisos.Nombre(insumo.nombre) + " (comprobante " + od + ").");
+                this.AvisoExito(string.Format(Message.Ingreso_Registrado, Convert.ToInt32(cantidad) == 1 ? Message.Ingreso_UnaUnidad : string.Format(Message.Ingreso_Unidades, cantidad), Avisos.Nombre(insumo.nombre), od));
                 return Redirect("~/Ingresos/VerIngresoPC");
             }
 
@@ -199,7 +200,7 @@ namespace login_v6.Controllers
                 insumo.cantidad = insumo.cantidad + Convert.ToInt32(cantidad);
                 insu.Guardar(insumo);
 
-                this.AvisoExito("Se registró el ingreso de " + (Convert.ToInt32(cantidad) == 1 ? "1 unidad" : cantidad + " unidades") + " de" + Avisos.Nombre(insumo.nombre) + " (comprobante " + od + ").");
+                this.AvisoExito(string.Format(Message.Ingreso_Registrado, Convert.ToInt32(cantidad) == 1 ? Message.Ingreso_UnaUnidad : string.Format(Message.Ingreso_Unidades, cantidad), Avisos.Nombre(insumo.nombre), od));
                 return Redirect("~/Ingresos/VerIngresoCam");
             }
 

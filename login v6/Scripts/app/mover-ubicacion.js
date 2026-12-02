@@ -53,7 +53,7 @@
         $form.on("submit", function (e) {
             e.preventDefault();
             if (!$destino.val()) {
-                mostrarError("Elegí la nueva ubicación.");
+                mostrarError(SGEI.mensaje("Js_MoverElegirUbicacion"));
                 return;
             }
             $aceptar.prop("disabled", true);
@@ -69,7 +69,7 @@
                 })
                 .fail(function (xhr) {
                     var r = xhr.responseJSON || {};
-                    mostrarError(r.mensaje || "No se pudo mover. Probá de nuevo.");
+                    mostrarError(r.mensaje || SGEI.mensaje("Js_MoverError"));
                 })
                 .always(function () { $aceptar.prop("disabled", false); });
         });

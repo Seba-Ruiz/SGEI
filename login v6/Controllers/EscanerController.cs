@@ -8,6 +8,7 @@ using System.Web;
 using System.Web.Mvc;
 using login_v6.Helpers;
 using Model;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -74,7 +75,7 @@ namespace login_v6.Controllers
             audit_dom.Guardar(audit);
             //---//
 
-            this.AvisoExito("Se guardaron los cambios del escáner" + Avisos.Nombre(deta.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Comun_CambiosGuardados, "del escáner", Avisos.Nombre(deta.descripcion)));
             return Redirect("~/Escaner/Index");
         }
 
@@ -97,7 +98,7 @@ namespace login_v6.Controllers
 
             audit_dom.Guardar(audit);
             //---//
-            this.AvisoExito("Se dio de baja el escáner" + Avisos.Nombre(escaner.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Equipo_DadoDeBaja, "el escáner", Avisos.Nombre(escaner.descripcion)));
             return Redirect("~/Escaner/Index");
         }
 

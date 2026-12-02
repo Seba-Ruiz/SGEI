@@ -8,6 +8,7 @@ using login_v6.Servicio;
 using Microsoft.AspNet.Identity;
 using Negocio.DTO;
 using Negocio.Servicio;
+using Negocio.Recursos;
 
 namespace login_v6.Controllers
 {
@@ -74,14 +75,14 @@ namespace login_v6.Controllers
                 return Json(new
                 {
                     ok = true,
-                    mensaje = "El ticket #" + id + " pasó a «" + EstadosTicket.Nombre(estado) + "».",
+                    mensaje = string.Format(Message.Ticket_EstadoCambiado, id, EstadosTicket.Nombre(estado)),
                     semaforo = t.Semaforo,
                     plazo = t.TextoPlazo
                 });
             }
 
             if (error != null) { TempData["ticket.error"] = error; }
-            else { this.AvisoExito("El ticket #" + id + " pasó a «" + EstadosTicket.Nombre(estado) + "»."); }
+            else { this.AvisoExito(string.Format(Message.Ticket_EstadoCambiado, id, EstadosTicket.Nombre(estado))); }
             return RedirectToAction("Ver", new { id });
         }
 
@@ -106,30 +107,32 @@ namespace login_v6.Controllers
         public ActionResult Guardar(DTO_TicketFormulario f)
         {
             f.Titulo = (f.Titulo ?? "").Trim();
-            if (f.Titulo.Length == 0) { ModelState.AddModelError("Titulo", "Indicá el título."); }
-            else if (f.Titulo.Length > Tickets.LargoTitulo) { ModelState.AddModelError("Titulo", "Máximo " + Tickets.LargoTitulo + " caracteres."); }
+            if (f.Titulo.Length == 0) { ModelState.AddModelError("Titulo", Message.Ticket_IndicarTitulo); }
+            else if (f.Titulo.Length > Tickets.LargoTitulo) { ModelState.AddModelError("Titulo", string.Format(Message.Comun_MaximoCaracteres, Tickets.LargoTitulo)); }
 
             var nuevo = f.Id == 0;
             var asignadosAntes = nuevo ? new List<string>() : (servicio.Formulario(f.Id)?.AsignadosIds ?? new List<string>());
             f.AsignadosIds = (f.AsignadosIds ?? new List<string>()).Where(a => !string.IsNullOrEmpty(a)).Distinct().ToList();
-            var asignados = f.AsignadosIds.Select(a => servicio.Usuario(a)).ToList();
-            if (asignados.Count == 0) { ModelState.AddModelError("AsignadosIds", "Elegí al menos una persona."); }
-            else if (asignados.Any(a => a == null)) { ModelState.AddModelError("AsignadosIds", "Alguno de los usuarios elegidos ya no existe."); }
+            // Una sola consulta para todos los usuarios elegidos (antes se leía la tabla completa por cada uno).
+            var usuarios = servicio.UsuariosPorId();
+            var asignados = f.AsignadosIds.Select(a => usuarios.ContainsKey(a) ? usuarios[a] : null).ToList();
+            if (asignados.Count == 0) { ModelState.AddModelError("AsignadosIds", Message.Ticket_ElegirAsignados); }
+            else if (asignados.Any(a => a == null)) { ModelState.AddModelError("AsignadosIds", Message.Ticket_AsignadoNoExiste); }
             else
             {
                 // Uno dado de baja puede quedar si ya estaba asignado, pero no se puede sumar.
                 var deBaja = asignados.Where(a => !a.Activo && !asignadosAntes.Contains(a.Id)).Select(a => a.Nombre).ToList();
-                if (deBaja.Count > 0) { ModelState.AddModelError("AsignadosIds", "Dado de baja: " + string.Join(", ", deBaja) + "."); }
+                if (deBaja.Count > 0) { ModelState.AddModelError("AsignadosIds", string.Format(Message.Ticket_AsignadosDeBaja, string.Join(", ", deBaja))); }
             }
 
-            if (f.Prioridad == null || !PrioridadesTicket.EsValida(f.Prioridad.Value)) { ModelState.AddModelError("Prioridad", "Elegí la prioridad."); }
+            if (f.Prioridad == null || !PrioridadesTicket.EsValida(f.Prioridad.Value)) { ModelState.AddModelError("Prioridad", Message.Ticket_ElegirPrioridad); }
 
-            if (f.FechaPrevista == null) { ModelState.AddModelError("FechaPrevista", "Indicá la fecha de finalización prevista."); }
-            else if (f.Id == 0 && f.FechaPrevista.Value.Date < DateTime.Today) { ModelState.AddModelError("FechaPrevista", "No puede ser anterior a hoy."); }
+            if (f.FechaPrevista == null) { ModelState.AddModelError("FechaPrevista", Message.Ticket_IndicarFechaPrevista); }
+            else if (f.Id == 0 && f.FechaPrevista.Value.Date < DateTime.Today) { ModelState.AddModelError("FechaPrevista", Message.Comun_FechaAnteriorAHoy); }
 
             if (string.IsNullOrEmpty(f.TipoEquipo)) { f.TipoEquipo = null; f.EquipoId = null; }
-            else if (!TiposEquipo.EsValido(f.TipoEquipo)) { ModelState.AddModelError("TipoEquipo", "Tipo de equipo desconocido."); }
-            else if (f.EquipoId == null) { ModelState.AddModelError("EquipoId", "Elegí el equipo, o dejá el tipo en «Sin equipo»."); }
+            else if (!TiposEquipo.EsValido(f.TipoEquipo)) { ModelState.AddModelError("TipoEquipo", Message.Comun_TipoEquipoDesconocido); }
+            else if (f.EquipoId == null) { ModelState.AddModelError("EquipoId", Message.Ticket_ElegirEquipoOSinEquipo); }
 
             // Incidente que se carga en el equipo: salvo en impresoras (usan el título), se elige del catálogo de ese
             // tipo. No se pide si el ticket ya lo cargó en ese mismo equipo.
@@ -138,10 +141,10 @@ namespace login_v6.Controllers
             if (!cargaIncidente || f.TipoEquipo == TiposEquipo.Impresora) { f.IncidenteCatalogoId = null; }
             else if (f.IncidenteCatalogoId == null || !new ConsultasUnificadas().CatalogoIncidentes(f.TipoEquipo).Any(o => o.Id == f.IncidenteCatalogoId))
             {
-                ModelState.AddModelError("IncidenteCatalogoId", "Elegí el incidente que se registra en el equipo.");
+                ModelState.AddModelError("IncidenteCatalogoId", Message.Ticket_ElegirIncidente);
             }
 
-            if (f.Descripcion != null && f.Descripcion.Length > LargoMaximoHtml) { ModelState.AddModelError("Descripcion", "La descripción es demasiado grande (revisá el tamaño de las imágenes)."); }
+            if (f.Descripcion != null && f.Descripcion.Length > LargoMaximoHtml) { ModelState.AddModelError("Descripcion", Message.Ticket_DescripcionMuyGrande); }
 
             if (!ModelState.IsValid) { return Formulario(f); }
 
@@ -149,9 +152,9 @@ namespace login_v6.Controllers
             NotificarAsignacion(id, nuevo, f.AsignadosIds.Except(asignadosAntes).ToList());
             var incidente = cargaIncidente ? CargarIncidente(id, f) : null;
             this.AvisoExito((nuevo
-                ? "Se creó el ticket #" + id + Avisos.Nombre(f.Titulo) + " y se asignó a " + string.Join(", ", asignados.Select(a => a.Nombre)) + "."
-                : "Se guardaron los cambios del ticket #" + id + Avisos.Nombre(f.Titulo) + ".")
-                + (incidente != null ? " También se cargó el incidente en " + TiposEquipo.ConArticulo(f.TipoEquipo) + "." : ""));
+                ? string.Format(Message.Ticket_Creado, id, Avisos.Nombre(f.Titulo), string.Join(", ", asignados.Select(a => a.Nombre)))
+                : string.Format(Message.Ticket_Guardado, id, Avisos.Nombre(f.Titulo)))
+                + (incidente != null ? string.Format(Message.Ticket_IncidenteCargado, TiposEquipo.ConArticulo(f.TipoEquipo)) : ""));
             return nuevo ? RedirectToAction("Index") : RedirectToAction("Ver", new { id });
         }
 
@@ -160,7 +163,7 @@ namespace login_v6.Controllers
         public ActionResult Eliminar(int id)
         {
             var titulo = servicio.Eliminar(id, User.Identity.Name);
-            if (titulo != null) { this.AvisoExito("Se eliminó el ticket #" + id + Avisos.Nombre(titulo) + "."); }
+            if (titulo != null) { this.AvisoExito(string.Format(Message.Ticket_Eliminado, id, Avisos.Nombre(titulo))); }
             return RedirectToAction("Index");
         }
 
@@ -185,10 +188,9 @@ namespace login_v6.Controllers
                     UsuarioId = destinatario,
                     OrigenUsuarioId = UsuarioId,
                     Tipo = TiposNotificacion.TicketAsignado,
-                    Titulo = (nuevo ? "Se te asignó el ticket #" : "Te sumaron al ticket #") + t.Id,
-                    Mensaje = autor + (nuevo ? " te asignó el ticket «" : " te sumó al ticket «") + t.Titulo + "», con prioridad "
-                        + PrioridadesTicket.Nombre(t.Prioridad).ToLowerInvariant() + " y fecha prevista de finalización el "
-                        + t.FechaPrevista.ToString("dd/MM/yyyy") + ".",
+                    Titulo = string.Format(nuevo ? Message.Notificacion_TicketAsignadoTitulo : Message.Notificacion_TicketSumadoTitulo, t.Id),
+                    Mensaje = string.Format(nuevo ? Message.Notificacion_TicketAsignadoMensaje : Message.Notificacion_TicketSumadoMensaje,
+                        autor, t.Titulo, PrioridadesTicket.Nombre(t.Prioridad).ToLowerInvariant(), t.FechaPrevista.ToString("dd/MM/yyyy")),
                     Url = "~/Tickets/Ver/" + t.Id,
                     ReferenciaTipo = "TICKET",
                     ReferenciaId = t.Id,
@@ -215,8 +217,8 @@ namespace login_v6.Controllers
                 UsuarioId = antes.CreadoPorId,
                 OrigenUsuarioId = UsuarioId,
                 Tipo = TiposNotificacion.TicketEstado,
-                Titulo = "El ticket #" + antes.Id + " pasó a «" + nuevo + "»",
-                Mensaje = autor + " cambió el estado del ticket «" + antes.Titulo + "» de «" + anterior + "» a «" + nuevo + "».",
+                Titulo = string.Format(Message.Notificacion_TicketEstadoTitulo, antes.Id, nuevo),
+                Mensaje = string.Format(Message.Notificacion_TicketEstadoMensaje, autor, antes.Titulo, anterior, nuevo),
                 Url = "~/Tickets/Ver/" + antes.Id,
                 ReferenciaTipo = "TICKET",
                 ReferenciaId = antes.Id,
@@ -280,7 +282,7 @@ namespace login_v6.Controllers
             }
             var idComentario = servicio.Comentar(id, UsuarioId, texto);
             if (idComentario == null) { return HttpNotFound(); }
-            this.AvisoExito("Se agregó tu comentario al ticket #" + id + ".");
+            this.AvisoExito(string.Format(Message.Comentario_Agregado, id));
             return Redirect(Url.Action("Ver", new { id }) + "#comentario-" + idComentario);
         }
 
@@ -297,7 +299,7 @@ namespace login_v6.Controllers
                 TempData["ticket.error"] = error;
                 return Redirect(Url.Action("Ver", new { id = idTicket }) + "#comentario-" + id);
             }
-            this.AvisoExito("Se guardaron los cambios de tu comentario.");
+            this.AvisoExito(Message.Comentario_Guardado);
             return Redirect(Url.Action("Ver", new { id = idTicket }) + "#comentario-" + id);
         }
 
@@ -308,14 +310,14 @@ namespace login_v6.Controllers
             var error = servicio.EliminarComentario(id, UsuarioId, out idTicket);
             if (idTicket == 0) { return RedirectToAction("Index"); }
             if (error != null) { TempData["ticket.error"] = error; }
-            else { this.AvisoExito("Se eliminó tu comentario."); }
+            else { this.AvisoExito(Message.Comentario_Eliminado); }
             return Redirect(Url.Action("Ver", new { id = idTicket }) + "#actividad");
         }
 
         private static string ValidarComentario(string texto)
         {
-            if (HtmlSeguro.EstaVacio(texto)) { return "Escribí el comentario."; }
-            if (texto.Length > LargoMaximoHtml) { return "El comentario es demasiado grande (revisá el tamaño de las imágenes)."; }
+            if (HtmlSeguro.EstaVacio(texto)) { return Message.Comentario_Vacio; }
+            if (texto.Length > LargoMaximoHtml) { return Message.Comentario_MuyGrande; }
             return null;
         }
 

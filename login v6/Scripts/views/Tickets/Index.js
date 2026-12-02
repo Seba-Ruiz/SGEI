@@ -128,7 +128,7 @@
                     }).fail(function (xhr) {
                         volver();
                         var r = xhr.responseJSON;
-                        SGEI.mostrarAviso(r && r.mensaje ? r.mensaje : "No se pudo cambiar el estado. Probá de nuevo.", "error");
+                        SGEI.mostrarAviso(r && r.mensaje ? r.mensaje : SGEI.mensaje("Js_TicketEstadoError"), "error");
                     }).always(function () {
                         $t.removeClass("sgei-ticket-guardando");
                     });

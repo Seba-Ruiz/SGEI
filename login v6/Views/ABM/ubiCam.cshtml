@@ -31,7 +31,7 @@
                     <td>
                         <div class="sgei-acciones">
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="~/ABM/EditarubiCam/@a.id_ubicacion_camara" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Content("~/ABM/EliminarubiCam/" + a.id_ubicacion_camara), "¿Eliminar la ubicación «" + a.nombre + "»?")
+                            @Html.BotonEliminar(Url.Content("~/ABM/EliminarubiCam/" + a.id_ubicacion_camara), string.Format(Message.Comun_ConfirmarEliminar, Message.Abm_Ubicacion, a.nombre))
                         </div>
                     </td>
                 </tr>

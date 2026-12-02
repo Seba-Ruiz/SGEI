@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Model;
 using Negocio.DTO;
+using Negocio.Recursos;
 
 namespace Negocio.Servicio
 {
@@ -77,6 +78,15 @@ namespace Negocio.Servicio
             using (var ctx = new SGEIContext())
             {
                 return Usuarios(ctx).Values.Where(u => u.Activo || incluir.Contains(u.Id)).OrderBy(u => u.Nombre).ToList();
+            }
+        }
+
+        /// <summary>Todos los usuarios por id, en una sola consulta (para validar varios a la vez).</summary>
+        public Dictionary<string, DTO_Usuario> UsuariosPorId()
+        {
+            using (var ctx = new SGEIContext())
+            {
+                return Usuarios(ctx);
             }
         }
 
@@ -302,7 +312,6 @@ namespace Negocio.Servicio
                 {
                     t = ctx.ticket.Find(f.Id);
                     if (t == null) { throw new InvalidOperationException("No existe el ticket " + f.Id + "."); }
-                    var equipos = EquiposDe(ctx, new[] { Tuple.Create(t.tipo_equipo, t.id_equipo), Tuple.Create(tipo, idEquipo) });
                     Action<string, string, string> cambio = (campo, antes, despues) =>
                     {
                         if (antes != despues) { t.ticket_historial.Add(Historial(usuarioId, ahora, campo, antes, despues)); }
@@ -311,7 +320,12 @@ namespace Negocio.Servicio
                     cambio("ASIGNADO", NombresDe(usuarios, t.ticket_asignado.Select(a => a.usuario_id)), NombresDe(usuarios, asignados));
                     cambio("PRIORIDAD", PrioridadesTicket.Nombre(t.prioridad), PrioridadesTicket.Nombre(f.Prioridad.Value));
                     cambio("FECHA_PREVISTA", t.fecha_prevista.ToString("dd/MM/yyyy"), f.FechaPrevista.Value.ToString("dd/MM/yyyy"));
-                    cambio("EQUIPO", TextoEquipo(equipos, t.tipo_equipo, t.id_equipo), TextoEquipo(equipos, tipo, idEquipo));
+                    // Los equipos se leen solo si cambió el equipo (leerlos recorre todos los equipos de ese tipo).
+                    if (t.tipo_equipo != tipo || t.id_equipo != idEquipo)
+                    {
+                        var equipos = EquiposDe(ctx, new[] { Tuple.Create(t.tipo_equipo, t.id_equipo), Tuple.Create(tipo, idEquipo) });
+                        cambio("EQUIPO", TextoEquipo(equipos, t.tipo_equipo, t.id_equipo), TextoEquipo(equipos, tipo, idEquipo));
+                    }
                     if ((t.descripcion ?? "") != (descripcion ?? "")) { t.ticket_historial.Add(Historial(usuarioId, ahora, "DESCRIPCION", null, null)); }
                 }
 
@@ -337,12 +351,12 @@ namespace Negocio.Servicio
         /// <summary>Cambia el estado. Devuelve un mensaje de error, o null si se pudo.</summary>
         public string CambiarEstado(int id, byte estado, string usuarioId, bool esAdministrador)
         {
-            if (!EstadosTicket.EsValido(estado)) { return "Estado desconocido."; }
+            if (!EstadosTicket.EsValido(estado)) { return Message.Ticket_EstadoDesconocido; }
             using (var ctx = new SGEIContext())
             {
                 var t = ctx.ticket.Find(id);
-                if (t == null) { return "El ticket ya no existe."; }
-                if (!esAdministrador && !t.ticket_asignado.Any(a => a.usuario_id == usuarioId)) { return "Solo las personas asignadas o un administrador pueden cambiar el estado."; }
+                if (t == null) { return Message.Ticket_NoExiste; }
+                if (!esAdministrador && !t.ticket_asignado.Any(a => a.usuario_id == usuarioId)) { return Message.Ticket_SoloAsignadosCambianEstado; }
                 if (t.estado == estado) { return null; }
 
                 var ahora = DateTime.Now;
@@ -400,9 +414,9 @@ namespace Negocio.Servicio
             using (var ctx = new SGEIContext())
             {
                 var c = ctx.ticket_comentario.Find(idComentario);
-                if (c == null) { return "El comentario ya no existe."; }
+                if (c == null) { return Message.Comentario_NoExiste; }
                 idTicket = c.id_ticket;
-                if (c.usuario_id != usuarioId) { return "Solo podés editar tus comentarios."; }
+                if (c.usuario_id != usuarioId) { return Message.Comentario_SoloEditarPropios; }
                 c.texto = HtmlSeguro.Limpiar(html);
                 c.fecha_edicion = DateTime.Now;
                 ctx.SaveChanges();
@@ -417,9 +431,9 @@ namespace Negocio.Servicio
             using (var ctx = new SGEIContext())
             {
                 var c = ctx.ticket_comentario.Find(idComentario);
-                if (c == null) { return "El comentario ya no existe."; }
+                if (c == null) { return Message.Comentario_NoExiste; }
                 idTicket = c.id_ticket;
-                if (c.usuario_id != usuarioId) { return "Solo podés eliminar tus comentarios."; }
+                if (c.usuario_id != usuarioId) { return Message.Comentario_SoloEliminarPropios; }
                 ctx.ticket_comentario.Remove(c);
                 ctx.SaveChanges();
                 return null;

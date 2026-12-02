@@ -48,7 +48,7 @@
         </div>
         <div class="card-footer">
             <a class="btn btn-outline-secondary me-auto" href="~/Consultas/Insumos"><i class="bi bi-arrow-left me-1"></i>Volver</a>
-            @Html.BotonEliminar(Url.Action("EliminarInsumo", new { tipo = Model.Tipo, id = Model.Id }), "¿Eliminar este insumo? Se devuelve 1 unidad al stock.")
+            @Html.BotonEliminar(Url.Action("EliminarInsumo", new { tipo = Model.Tipo, id = Model.Id }), Message.Insumo_ConfirmarEliminar)
             <a class="btn btn-primary" href="@Url.Action("EditarInsumo", new { tipo = Model.Tipo, id = Model.Id })" data-spinner><i class="bi bi-pencil me-1"></i>Editar</a>
         </div>
     </div>

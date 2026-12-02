@@ -23,6 +23,17 @@
 
     var SGEI = window.SGEI = window.SGEI || {};
 
+    /**
+     * Mensaje de Negocio/Recursos/Message.resx (claves Js_*, publicadas por el layout en window.SGEI_MENSAJES).
+     * Los datos reemplazan {0}, {1}...: SGEI.mensaje("Js_WizardFaltantes", 3).
+     */
+    SGEI.mensaje = function (clave) {
+        var texto = (window.SGEI_MENSAJES || {})[clave];
+        if (texto === undefined) { return clave; }
+        var datos = Array.prototype.slice.call(arguments, 1);
+        return texto.replace(/\{(\d+)\}/g, function (todo, i) { return datos[i] !== undefined ? String(datos[i]) : todo; });
+    };
+
     /** Token antiforgery renderizado por el layout en #antiforgery-ajax. */
     SGEI.tokenAntiforgery = function () {
         return $("#antiforgery-ajax input[name='__RequestVerificationToken']").val();
@@ -118,14 +129,14 @@
                 ? '<div class="alert alert-warning py-2"><i class="bi bi-pencil-square me-2"></i><strong>' + cambios + (cambios === 1 ? " cambio" : " cambios")
                     + "</strong> respecto de lo que estaba cargado. Revisalos y presioná <strong>Finalizar</strong> para guardarlos.</div>"
                 : '<div class="alert alert-secondary py-2"><i class="bi bi-info-circle me-2"></i>No modificaste ningún dato. '
-                    + "Si presionás <strong>Finalizar</strong> se guarda igual que estaba.</div>";
+                    + SGEI.mensaje("Js_WizardSinCambios") + "</div>";
         } else {
             aviso = '<div class="alert alert-info py-2"><i class="bi bi-clipboard-check me-2"></i>Revisá los datos que se van a guardar. '
-                + "Si algo no está bien, volvé con <strong>Anterior</strong>; si está todo bien, presioná <strong>Finalizar</strong>.</div>";
+                + SGEI.mensaje("Js_WizardRevisar") + "</div>";
         }
         if (faltantes) {
             aviso += '<div class="alert alert-danger py-2"><i class="bi bi-exclamation-triangle me-2"></i>'
-                + (faltantes === 1 ? "Hay 1 campo obligatorio sin completar." : "Hay " + faltantes + " campos obligatorios sin completar.") + "</div>";
+                + (faltantes === 1 ? SGEI.mensaje("Js_WizardUnFaltante") : SGEI.mensaje("Js_WizardFaltantes", faltantes)) + "</div>";
         }
 
         var encabezado = edicion
@@ -666,7 +677,7 @@
             ],
             callbacks: {
                 onImageUploadError: function () {
-                    SGEI.mostrarAviso("La imagen supera 1 MB. Achicala o recortala y volvé a pegarla.", "error");
+                    SGEI.mostrarAviso(SGEI.mensaje("Js_ImagenMuyGrande"), "error");
                 }
             }
         });

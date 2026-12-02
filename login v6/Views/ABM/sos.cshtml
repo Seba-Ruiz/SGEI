@@ -31,7 +31,7 @@
                     <td>
                         <div class="sgei-acciones">
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="~/ABM/Editarso/@a.id_so" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminarso/" + a.id_so), "¿Eliminar el sistema operativo «" + a.descripcion + "»?")
+                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminarso/" + a.id_so), string.Format(Message.Comun_ConfirmarEliminar, Message.Abm_SistemaOperativo, a.descripcion))
                         </div>
                     </td>
                 </tr>

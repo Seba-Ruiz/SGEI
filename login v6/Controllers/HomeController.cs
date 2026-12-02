@@ -10,6 +10,7 @@ using Negocio.Dominio;
 using Negocio.Servicio;
 using Negocio.DTO;
 using System.Web.Security;
+using Negocio.Recursos;
 
 namespace SGEI.Controllers
 {
@@ -103,7 +104,7 @@ namespace SGEI.Controllers
             audit_dom.Guardar(audit);
             //---//
 
-            this.AvisoExito("Se agregó el teléfono" + Avisos.Nombre(dto.descripcion) + " (interno " + dto.interno + ").");
+            this.AvisoExito(string.Format(Message.Equipo_TelefonoAgregado, Avisos.Nombre(dto.descripcion), dto.interno));
             return Redirect("~/Telefonos/Index");
 
         }
@@ -171,7 +172,7 @@ namespace SGEI.Controllers
             audit_dom.Guardar(audit);
             //---//
 
-            this.AvisoExito("Se agregó la cámara" + Avisos.Nombre(dto.descripcion) + " (IP " + dto.ip + ").");
+            this.AvisoExito(string.Format(Message.Equipo_Agregado, "la cámara", Avisos.Nombre(dto.descripcion), dto.ip));
             return Redirect("~/Camara/Index");
 
         }
@@ -240,7 +241,7 @@ namespace SGEI.Controllers
             audit_dom.Guardar(audit);
             //---//
 
-            this.AvisoExito("Se agregó el switch" + Avisos.Nombre(dto.descripcion) + " (IP " + dto.ip + ").");
+            this.AvisoExito(string.Format(Message.Equipo_Agregado, "el switch", Avisos.Nombre(dto.descripcion), dto.ip));
             return Redirect("~/Swichs/Index");
 
         }
@@ -309,7 +310,7 @@ namespace SGEI.Controllers
 
             audit_dom.Guardar(audit);
             //---//
-            this.AvisoExito("Se agregó el escáner" + Avisos.Nombre(dto.descripcion) + " (IP " + dto.ip + ").");
+            this.AvisoExito(string.Format(Message.Equipo_Agregado, "el escáner", Avisos.Nombre(dto.descripcion), dto.ip));
             return Redirect("~/Escaner/Index");
 
         }
@@ -386,7 +387,7 @@ namespace SGEI.Controllers
             mante.id_impresora = id;
 
             mante_dom.Guardari(mante);
-            this.AvisoExito("Se agregó la impresora" + Avisos.Nombre(dto.descripcion) + " (IP " + dto.ip + ").");
+            this.AvisoExito(string.Format(Message.Equipo_Agregado, "la impresora", Avisos.Nombre(dto.descripcion), dto.ip));
             return Redirect("~/Home/Index");
 
         }
@@ -496,7 +497,7 @@ namespace SGEI.Controllers
             mante_dom.Guardar(mante);
             //
 
-            this.AvisoExito("Se agregó la computadora" + Avisos.Nombre(dto.nombrepc) + " (IP " + dto.ip + ").");
+            this.AvisoExito(string.Format(Message.Equipo_Agregado, "la computadora", Avisos.Nombre(dto.nombrepc), dto.ip));
             return Redirect("~/Computadora/Index");
 
         }
@@ -535,7 +536,7 @@ namespace SGEI.Controllers
             audit_dom.Guardar(audit);
             //---//
 
-            this.AvisoExito("Se dio de baja la impresora" + Avisos.Nombre(ubicacion_impr.descripcion) + ".");
+            this.AvisoExito(string.Format(Message.Equipo_DadoDeBaja, "la impresora", Avisos.Nombre(ubicacion_impr.descripcion)));
             return Redirect("~/Home/Index");
 
         }
@@ -556,11 +557,11 @@ namespace SGEI.Controllers
         public ActionResult MoverUbicacion(int id, int idUbicacion)
         {
             var movida = new ubicacion_impresora_dominio().Obtener(id);
-            if (movida == null || movida.id == 0) { return this.ErrorJson(404, "La impresora ya no existe."); }
+            if (movida == null || movida.id == 0) { return this.ErrorJson(404, Message.Equipo_ImpresoraNoExiste); }
 
             var destino = new ubicacion_dominio().Obtener(idUbicacion);
-            if (destino == null || destino.id == 0 || destino.fecha_baja != null) { return this.ErrorJson(400, "Elegí una ubicación válida."); }
-            if (movida.ubicacion_id == idUbicacion) { return this.ErrorJson(400, "La impresora ya está en " + destino.nombreUbicacion + "."); }
+            if (destino == null || destino.id == 0 || destino.fecha_baja != null) { return this.ErrorJson(400, Message.Comun_ElegirUbicacionValida); }
+            if (movida.ubicacion_id == idUbicacion) { return this.ErrorJson(400, string.Format(Message.Equipo_ImpresoraYaEstaEn, destino.nombreUbicacion)); }
 
             new u_impresora_dominio().mover(id, idUbicacion);
             new auditoria_dominio().Guardar(new Auditoria
@@ -571,7 +572,7 @@ namespace SGEI.Controllers
             return Json(new
             {
                 ok = true,
-                mensaje = "Se movió la impresora" + Avisos.Nombre(movida.descripcion) + " a " + destino.nombreUbicacion + ".",
+                mensaje = string.Format(Message.Equipo_Movido, "la impresora", Avisos.Nombre(movida.descripcion), destino.nombreUbicacion),
                 ubicacion = destino.nombreUbicacion,
                 responsable = destino.responsable,
                 fecha = DateTime.Today.ToString("dd/MM/yyyy")
@@ -609,7 +610,9 @@ namespace SGEI.Controllers
             //---//
             var movida = new ubicacion_impresora_dominio().Obtener(id_ubicacion_impresora);
             var destino = new ubicacion_dominio().Obtener(id_nueva_ubicacion);
-            this.AvisoExito("Se movió la impresora" + Avisos.Nombre(movida != null ? movida.descripcion : null) + (destino != null ? " a " + destino.nombreUbicacion : "") + ".");
+            this.AvisoExito(destino != null
+                ? string.Format(Message.Equipo_Movido, "la impresora", Avisos.Nombre(movida != null ? movida.descripcion : null), destino.nombreUbicacion)
+                : string.Format(Message.Equipo_MovidoSinDestino, "la impresora", Avisos.Nombre(movida != null ? movida.descripcion : null)));
             return Redirect("~/Home/Index");
         }
 

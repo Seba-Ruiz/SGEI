@@ -162,6 +162,11 @@
     <Compile Include="Servicio\HtmlSeguro.cs" />
     <Compile Include="Servicio\Notificaciones.cs" />
     <Compile Include="Servicio\NombresUnicos.cs" />
+    <Compile Include="Recursos\Message.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Message.resx</DependentUpon>
+    </Compile>
     <Compile Include="Servicio\Tickets.cs" />
     <Compile Include="Servicio\TelefonosDigitales.cs" />
     <Compile Include="Servicio\stores.cs" />
@@ -171,6 +176,12 @@
       <Project>{f0c9fb28-d5ec-4f25-99e3-f42304a69e5d}</Project>
       <Name>Model</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Recursos\Message.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Message.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

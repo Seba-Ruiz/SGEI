@@ -159,6 +159,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\Calentamiento.cs" />
     <Compile Include="App_Start\SinMinificarTransform.cs" />
     <Compile Include="Helpers\ScriptsHelper.cs" />
     <Compile Include="Seguridad\HtmlSeguridadExtensions.cs" />
@@ -3101,6 +3102,7 @@
     <Content Include="Scripts\views\Consultas\FormularioInsumo.js" />
     <Content Include="Views\Shared\_Avisos.cshtml" />
     <Compile Include="Helpers\MenuSgei.cs" />
+    <Compile Include="Helpers\MensajesHelper.cs" />
     <Compile Include="Controllers\ConsultasController.cs" />
     <Compile Include="Helpers\Avisos.cs" />
     <Compile Include="Controllers\TicketsController.cs" />

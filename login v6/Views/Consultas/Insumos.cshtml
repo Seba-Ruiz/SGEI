@@ -51,7 +51,7 @@
                         <div class="sgei-acciones">
                             <a class="sgei-accion sgei-accion-info" title="Ver detalle" aria-label="Ver detalle" href="@Url.Action("VerInsumo", new { tipo = i.Tipo, id = i.Id })" data-spinner><i class="bi bi-eye" aria-hidden="true"></i></a>
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="@Url.Action("EditarInsumo", new { tipo = i.Tipo, id = i.Id })" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Action("EliminarInsumo", new { tipo = i.Tipo, id = i.Id }), "¿Eliminar el insumo «" + i.Insumo + "» de " + TiposEquipo.ConArticulo(i.Tipo) + " «" + i.Equipo + "»? Se devuelve 1 unidad al stock.")
+                            @Html.BotonEliminar(Url.Action("EliminarInsumo", new { tipo = i.Tipo, id = i.Id }), string.Format(Message.Insumo_ConfirmarEliminarDeEquipo, i.Insumo, TiposEquipo.ConArticulo(i.Tipo), i.Equipo))
                         </div>
                     </td>
                 </tr>

@@ -1,0 +1,540 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Mensajes que SGEI muestra por pantalla: avisos, validaciones, errores, confirmaciones, notificaciones y los textos
+    de los scripts (claves Js_*, se publican en la pÃ¡gina como SGEI.mensajes).
+    Claves con prefijo por Ã¡rea: Comun_, Abm_, Equipo_, Ingreso_, Incidente_, Observacion_, Insumo_, Ticket_,
+    Comentario_, Notificacion_, Cuenta_, Js_. Los datos variables van como {0}, {1}...:
+        string.Format(Message.Ticket_Creado, id, Avisos.Nombre(titulo), asignados)
+    La clase Message (Message.Designer.cs) se regenera desde Visual Studio al guardar este archivo.
+-->
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Comun_Agregado" xml:space="preserve">
+    <value>Se agregó {0}{1}.</value>
+  </data>
+  <data name="Comun_CambiosGuardados" xml:space="preserve">
+    <value>Se guardaron los cambios {0}{1}.</value>
+  </data>
+  <data name="Comun_Eliminado" xml:space="preserve">
+    <value>Se eliminó {0}{1}.</value>
+  </data>
+  <data name="Comun_ConfirmarEliminar" xml:space="preserve">
+    <value>¿Eliminar {0} «{1}»?</value>
+  </data>
+  <data name="Comun_NombreRepetido" xml:space="preserve">
+    <value>Ya existe {0}{1}. Usá otro nombre.</value>
+  </data>
+  <data name="Comun_NombreEntreComillas" xml:space="preserve">
+    <value> «{0}»</value>
+  </data>
+  <data name="Comun_MaximoCaracteres" xml:space="preserve">
+    <value>Máximo {0} caracteres.</value>
+  </data>
+  <data name="Comun_FechaPosteriorAHoy" xml:space="preserve">
+    <value>La fecha no puede ser posterior a hoy.</value>
+  </data>
+  <data name="Comun_FechaAnteriorAHoy" xml:space="preserve">
+    <value>No puede ser anterior a hoy.</value>
+  </data>
+  <data name="Comun_RevisarDatos" xml:space="preserve">
+    <value>Revisá los datos marcados.</value>
+  </data>
+  <data name="Comun_RegistroNoExiste" xml:space="preserve">
+    <value>El registro ya no existe.</value>
+  </data>
+  <data name="Comun_ElegirEquipo" xml:space="preserve">
+    <value>Elegí el equipo.</value>
+  </data>
+  <data name="Comun_ElegirUbicacion" xml:space="preserve">
+    <value>Elegí la ubicación.</value>
+  </data>
+  <data name="Comun_ElegirUbicacionValida" xml:space="preserve">
+    <value>Elegí una ubicación válida.</value>
+  </data>
+  <data name="Comun_IndicarFecha" xml:space="preserve">
+    <value>Indicá la fecha.</value>
+  </data>
+  <data name="Comun_TipoEquipoDesconocido" xml:space="preserve">
+    <value>Tipo de equipo desconocido.</value>
+  </data>
+  <data name="Abm_Disco" xml:space="preserve">
+    <value>el disco</value>
+  </data>
+  <data name="Abm_Incidente" xml:space="preserve">
+    <value>el incidente</value>
+  </data>
+  <data name="Abm_Insumo" xml:space="preserve">
+    <value>el insumo</value>
+  </data>
+  <data name="Abm_ModeloCamara" xml:space="preserve">
+    <value>el modelo de cámara</value>
+  </data>
+  <data name="Abm_ModeloEscaner" xml:space="preserve">
+    <value>el modelo de escáner</value>
+  </data>
+  <data name="Abm_ModeloImpresora" xml:space="preserve">
+    <value>el modelo de impresora</value>
+  </data>
+  <data name="Abm_ModeloSwitch" xml:space="preserve">
+    <value>el modelo de switch</value>
+  </data>
+  <data name="Abm_ModeloTelefono" xml:space="preserve">
+    <value>el modelo de teléfono</value>
+  </data>
+  <data name="Abm_MotivoBaja" xml:space="preserve">
+    <value>el motivo de baja</value>
+  </data>
+  <data name="Abm_Procesador" xml:space="preserve">
+    <value>el procesador</value>
+  </data>
+  <data name="Abm_Proveedor" xml:space="preserve">
+    <value>el proveedor</value>
+  </data>
+  <data name="Abm_SistemaOperativo" xml:space="preserve">
+    <value>el sistema operativo</value>
+  </data>
+  <data name="Abm_TipoComputadora" xml:space="preserve">
+    <value>el tipo de computadora</value>
+  </data>
+  <data name="Abm_TipoTelefono" xml:space="preserve">
+    <value>el tipo de teléfono</value>
+  </data>
+  <data name="Abm_Memoria" xml:space="preserve">
+    <value>la memoria</value>
+  </data>
+  <data name="Abm_PlacaMadre" xml:space="preserve">
+    <value>la placa madre</value>
+  </data>
+  <data name="Abm_Ubicacion" xml:space="preserve">
+    <value>la ubicación</value>
+  </data>
+  <data name="Equipo_Agregado" xml:space="preserve">
+    <value>Se agregó {0}{1} (IP {2}).</value>
+  </data>
+  <data name="Equipo_TelefonoAgregado" xml:space="preserve">
+    <value>Se agregó el teléfono{0} (interno {1}).</value>
+  </data>
+  <data name="Equipo_DadoDeBaja" xml:space="preserve">
+    <value>Se dio de baja {0}{1}.</value>
+  </data>
+  <data name="Equipo_Movido" xml:space="preserve">
+    <value>Se movió {0}{1} a {2}.</value>
+  </data>
+  <data name="Equipo_MovidoSinDestino" xml:space="preserve">
+    <value>Se movió {0}{1}.</value>
+  </data>
+  <data name="Equipo_ComputadoraNoExiste" xml:space="preserve">
+    <value>La computadora ya no existe.</value>
+  </data>
+  <data name="Equipo_ImpresoraNoExiste" xml:space="preserve">
+    <value>La impresora ya no existe.</value>
+  </data>
+  <data name="Equipo_ComputadoraSinUbicacion" xml:space="preserve">
+    <value>La computadora no tiene una ubicación cargada.</value>
+  </data>
+  <data name="Equipo_ComputadoraYaEstaEn" xml:space="preserve">
+    <value>La computadora ya está en {0}.</value>
+  </data>
+  <data name="Equipo_ImpresoraYaEstaEn" xml:space="preserve">
+    <value>La impresora ya está en {0}.</value>
+  </data>
+  <data name="Equipo_NombreRepetido" xml:space="preserve">
+    <value>Ya existe {0} con el nombre «{1}». Usá otro nombre.</value>
+  </data>
+  <data name="Equipo_UnaComputadora" xml:space="preserve">
+    <value>una computadora</value>
+  </data>
+  <data name="Equipo_UnaCamara" xml:space="preserve">
+    <value>una cámara</value>
+  </data>
+  <data name="Equipo_UnSwitch" xml:space="preserve">
+    <value>un switch</value>
+  </data>
+  <data name="Equipo_UnEscaner" xml:space="preserve">
+    <value>un escáner</value>
+  </data>
+  <data name="Equipo_UnTelefono" xml:space="preserve">
+    <value>un teléfono</value>
+  </data>
+  <data name="Equipo_UnEquipo" xml:space="preserve">
+    <value>un equipo</value>
+  </data>
+  <data name="Equipo_ConfirmarBajaComputadora" xml:space="preserve">
+    <value>¿Desea dar de BAJA esta computadora?</value>
+  </data>
+  <data name="Equipo_ConfirmarBajaImpresora" xml:space="preserve">
+    <value>¿Desea dar de BAJA esta impresora?</value>
+  </data>
+  <data name="Equipo_ConfirmarBajaTelefono" xml:space="preserve">
+    <value>¿Desea dar de BAJA este teléfono?</value>
+  </data>
+  <data name="Equipo_ConfirmarBajaCamara" xml:space="preserve">
+    <value>¿Desea dar de BAJA esta cámara?</value>
+  </data>
+  <data name="Equipo_ConfirmarBajaSwitch" xml:space="preserve">
+    <value>¿Desea dar de BAJA este switch?</value>
+  </data>
+  <data name="Equipo_ConfirmarBajaEscaner" xml:space="preserve">
+    <value>¿Desea dar de BAJA este escáner?</value>
+  </data>
+  <data name="Equipo_Reactivado" xml:space="preserve">
+    <value>Se volvió a dar de alta {0}{1}.</value>
+  </data>
+  <data name="Equipo_ReactivadoEn" xml:space="preserve">
+    <value>Se volvió a dar de alta {0}{1} en {2}.</value>
+  </data>
+  <data name="Ingreso_Registrado" xml:space="preserve">
+    <value>Se registró el ingreso de {0} de{1} (comprobante {2}).</value>
+  </data>
+  <data name="Ingreso_UnaUnidad" xml:space="preserve">
+    <value>1 unidad</value>
+  </data>
+  <data name="Ingreso_Unidades" xml:space="preserve">
+    <value>{0} unidades</value>
+  </data>
+  <data name="Incidente_ElegirIncidente" xml:space="preserve">
+    <value>Elegí el incidente.</value>
+  </data>
+  <data name="Incidente_DescribirIncidente" xml:space="preserve">
+    <value>Describí el incidente.</value>
+  </data>
+  <data name="Incidente_IndicarAccion" xml:space="preserve">
+    <value>Indicá la acción realizada.</value>
+  </data>
+  <data name="Incidente_IndicarFecha" xml:space="preserve">
+    <value>Indicá la fecha del incidente.</value>
+  </data>
+  <data name="Incidente_IndicarFechaAccion" xml:space="preserve">
+    <value>Indicá la fecha de la acción.</value>
+  </data>
+  <data name="Incidente_AccionAnteriorAlIncidente" xml:space="preserve">
+    <value>No puede ser anterior a la fecha del incidente.</value>
+  </data>
+  <data name="Incidente_FotoNoEsImagen" xml:space="preserve">
+    <value>La foto tiene que ser una imagen (JPG, PNG, ...).</value>
+  </data>
+  <data name="Incidente_FotoMuyPesada" xml:space="preserve">
+    <value>La foto no puede pesar más de 5 MB.</value>
+  </data>
+  <data name="Incidente_Cargado" xml:space="preserve">
+    <value>Se cargó el incidente en {0}{1}.</value>
+  </data>
+  <data name="Incidente_CargadoConFoto" xml:space="preserve">
+    <value>Se cargó el incidente en {0}{1}, con su foto.</value>
+  </data>
+  <data name="Incidente_Guardado" xml:space="preserve">
+    <value>Se guardaron los cambios del incidente de {0}{1}.</value>
+  </data>
+  <data name="Incidente_GuardadoConFoto" xml:space="preserve">
+    <value>Se guardaron los cambios del incidente de {0}{1} y se agregó la foto.</value>
+  </data>
+  <data name="Incidente_Eliminado" xml:space="preserve">
+    <value>Se eliminó el incidente de {0}{1}.</value>
+  </data>
+  <data name="Incidente_FotoEliminada" xml:space="preserve">
+    <value>Se eliminó la foto del incidente.</value>
+  </data>
+  <data name="Incidente_ConfirmarEliminar" xml:space="preserve">
+    <value>¿Eliminar este incidente con sus observaciones e historial?</value>
+  </data>
+  <data name="Incidente_ConfirmarEliminarDeEquipo" xml:space="preserve">
+    <value>¿Eliminar el incidente «{0}» de {1} «{2}»?</value>
+  </data>
+  <data name="Incidente_ConfirmarEliminarFoto" xml:space="preserve">
+    <value>¿Eliminar esta foto?</value>
+  </data>
+  <data name="Observacion_Agregada" xml:space="preserve">
+    <value>Se agregó tu observación al incidente.</value>
+  </data>
+  <data name="Observacion_Guardada" xml:space="preserve">
+    <value>Se guardaron los cambios de tu observación.</value>
+  </data>
+  <data name="Observacion_Eliminada" xml:space="preserve">
+    <value>Se eliminó tu observación.</value>
+  </data>
+  <data name="Observacion_Vacia" xml:space="preserve">
+    <value>Escribí la observación.</value>
+  </data>
+  <data name="Observacion_MuyGrande" xml:space="preserve">
+    <value>La observación es demasiado grande (revisá el tamaño de las imágenes).</value>
+  </data>
+  <data name="Observacion_NoExiste" xml:space="preserve">
+    <value>La observación ya no existe.</value>
+  </data>
+  <data name="Observacion_SoloEditarPropias" xml:space="preserve">
+    <value>Solo podés editar tus observaciones.</value>
+  </data>
+  <data name="Observacion_SoloEliminarPropias" xml:space="preserve">
+    <value>Solo podés eliminar tus observaciones.</value>
+  </data>
+  <data name="Observacion_ConfirmarEliminar" xml:space="preserve">
+    <value>¿Eliminar tu observación? No se puede deshacer.</value>
+  </data>
+  <data name="Insumo_ElegirInsumo" xml:space="preserve">
+    <value>Elegí el insumo.</value>
+  </data>
+  <data name="Insumo_IndicarFechaColocacion" xml:space="preserve">
+    <value>Indicá la fecha de colocación.</value>
+  </data>
+  <data name="Insumo_IndicarNroSerie" xml:space="preserve">
+    <value>Indicá el número de serie.</value>
+  </data>
+  <data name="Insumo_Registrado" xml:space="preserve">
+    <value>Se registró el insumo{0} en {1}{2}.</value>
+  </data>
+  <data name="Insumo_Guardado" xml:space="preserve">
+    <value>Se guardaron los cambios del insumo{0} de {1}{2}.</value>
+  </data>
+  <data name="Insumo_Eliminado" xml:space="preserve">
+    <value>Se eliminó el insumo{0} y se devolvió 1 unidad al stock.</value>
+  </data>
+  <data name="Insumo_NoExiste" xml:space="preserve">
+    <value>El insumo elegido no existe.</value>
+  </data>
+  <data name="Insumo_SinStock" xml:space="preserve">
+    <value>No hay stock de «{0}». Cargá un ingreso antes de colocarlo.</value>
+  </data>
+  <data name="Insumo_TipoSinInsumos" xml:space="preserve">
+    <value>Ese tipo de equipo no registra insumos.</value>
+  </data>
+  <data name="Insumo_ConfirmarEliminar" xml:space="preserve">
+    <value>¿Eliminar este insumo? Se devuelve 1 unidad al stock.</value>
+  </data>
+  <data name="Insumo_ConfirmarEliminarDeEquipo" xml:space="preserve">
+    <value>¿Eliminar el insumo «{0}» de {1} «{2}»? Se devuelve 1 unidad al stock.</value>
+  </data>
+  <data name="Ticket_EstadoCambiado" xml:space="preserve">
+    <value>El ticket #{0} pasó a «{1}».</value>
+  </data>
+  <data name="Ticket_IndicarTitulo" xml:space="preserve">
+    <value>Indicá el título.</value>
+  </data>
+  <data name="Ticket_ElegirAsignados" xml:space="preserve">
+    <value>Elegí al menos una persona.</value>
+  </data>
+  <data name="Ticket_AsignadoNoExiste" xml:space="preserve">
+    <value>Alguno de los usuarios elegidos ya no existe.</value>
+  </data>
+  <data name="Ticket_AsignadosDeBaja" xml:space="preserve">
+    <value>Dado de baja: {0}.</value>
+  </data>
+  <data name="Ticket_ElegirPrioridad" xml:space="preserve">
+    <value>Elegí la prioridad.</value>
+  </data>
+  <data name="Ticket_IndicarFechaPrevista" xml:space="preserve">
+    <value>Indicá la fecha de finalización prevista.</value>
+  </data>
+  <data name="Ticket_ElegirEquipoOSinEquipo" xml:space="preserve">
+    <value>Elegí el equipo, o dejá el tipo en «Sin equipo».</value>
+  </data>
+  <data name="Ticket_ElegirIncidente" xml:space="preserve">
+    <value>Elegí el incidente que se registra en el equipo.</value>
+  </data>
+  <data name="Ticket_DescripcionMuyGrande" xml:space="preserve">
+    <value>La descripción es demasiado grande (revisá el tamaño de las imágenes).</value>
+  </data>
+  <data name="Ticket_Creado" xml:space="preserve">
+    <value>Se creó el ticket #{0}{1} y se asignó a {2}.</value>
+  </data>
+  <data name="Ticket_Guardado" xml:space="preserve">
+    <value>Se guardaron los cambios del ticket #{0}{1}.</value>
+  </data>
+  <data name="Ticket_IncidenteCargado" xml:space="preserve">
+    <value> También se cargó el incidente en {0}.</value>
+  </data>
+  <data name="Ticket_Eliminado" xml:space="preserve">
+    <value>Se eliminó el ticket #{0}{1}.</value>
+  </data>
+  <data name="Ticket_ConfirmarEliminar" xml:space="preserve">
+    <value>¿Eliminar el ticket #{0} con sus comentarios e historial? No se puede deshacer.</value>
+  </data>
+  <data name="Ticket_EstadoDesconocido" xml:space="preserve">
+    <value>Estado desconocido.</value>
+  </data>
+  <data name="Ticket_NoExiste" xml:space="preserve">
+    <value>El ticket ya no existe.</value>
+  </data>
+  <data name="Ticket_SoloAsignadosCambianEstado" xml:space="preserve">
+    <value>Solo las personas asignadas o un administrador pueden cambiar el estado.</value>
+  </data>
+  <data name="Comentario_Agregado" xml:space="preserve">
+    <value>Se agregó tu comentario al ticket #{0}.</value>
+  </data>
+  <data name="Comentario_Guardado" xml:space="preserve">
+    <value>Se guardaron los cambios de tu comentario.</value>
+  </data>
+  <data name="Comentario_Eliminado" xml:space="preserve">
+    <value>Se eliminó tu comentario.</value>
+  </data>
+  <data name="Comentario_Vacio" xml:space="preserve">
+    <value>Escribí el comentario.</value>
+  </data>
+  <data name="Comentario_MuyGrande" xml:space="preserve">
+    <value>El comentario es demasiado grande (revisá el tamaño de las imágenes).</value>
+  </data>
+  <data name="Comentario_NoExiste" xml:space="preserve">
+    <value>El comentario ya no existe.</value>
+  </data>
+  <data name="Comentario_SoloEditarPropios" xml:space="preserve">
+    <value>Solo podés editar tus comentarios.</value>
+  </data>
+  <data name="Comentario_SoloEliminarPropios" xml:space="preserve">
+    <value>Solo podés eliminar tus comentarios.</value>
+  </data>
+  <data name="Comentario_ConfirmarEliminar" xml:space="preserve">
+    <value>¿Eliminar tu comentario? No se puede deshacer.</value>
+  </data>
+  <data name="Notificacion_TicketAsignadoTitulo" xml:space="preserve">
+    <value>Se te asignó el ticket #{0}</value>
+  </data>
+  <data name="Notificacion_TicketSumadoTitulo" xml:space="preserve">
+    <value>Te sumaron al ticket #{0}</value>
+  </data>
+  <data name="Notificacion_TicketAsignadoMensaje" xml:space="preserve">
+    <value>{0} te asignó el ticket «{1}», con prioridad {2} y fecha prevista de finalización el {3}.</value>
+  </data>
+  <data name="Notificacion_TicketSumadoMensaje" xml:space="preserve">
+    <value>{0} te sumó al ticket «{1}», con prioridad {2} y fecha prevista de finalización el {3}.</value>
+  </data>
+  <data name="Notificacion_TicketEstadoTitulo" xml:space="preserve">
+    <value>El ticket #{0} pasó a «{1}»</value>
+  </data>
+  <data name="Notificacion_TicketEstadoMensaje" xml:space="preserve">
+    <value>{0} cambió el estado del ticket «{1}» de «{2}» a «{3}».</value>
+  </data>
+  <data name="Notificacion_UnaLeida" xml:space="preserve">
+    <value>Se marcó 1 notificación como leída.</value>
+  </data>
+  <data name="Notificacion_VariasLeidas" xml:space="preserve">
+    <value>Se marcaron {0} notificaciones como leídas.</value>
+  </data>
+  <data name="Cuenta_LoginInvalido" xml:space="preserve">
+    <value>Intento de inicio de sesión no válido.</value>
+  </data>
+  <data name="Cuenta_CodigoInvalido" xml:space="preserve">
+    <value>Código no válido.</value>
+  </data>
+  <data name="Cuenta_TelefonoNoVerificado" xml:space="preserve">
+    <value>No se ha podido comprobar el teléfono.</value>
+  </data>
+  <data name="Cuenta_IndicarNombre" xml:space="preserve">
+    <value>Indicá tu nombre.</value>
+  </data>
+  <data name="Cuenta_IndicarApellido" xml:space="preserve">
+    <value>Indicá tu apellido.</value>
+  </data>
+  <data name="Cuenta_TelefonoInvalido" xml:space="preserve">
+    <value>Solo números, espacios, guiones, paréntesis y +.</value>
+  </data>
+  <data name="Cuenta_UsuarioNoEncontrado" xml:space="preserve">
+    <value>No se encontró tu usuario.</value>
+  </data>
+  <data name="Cuenta_DatosGuardados" xml:space="preserve">
+    <value>Se guardaron los datos de tu cuenta.</value>
+  </data>
+  <data name="Js_CuentaNoGuardada" xml:space="preserve">
+    <value>No se pudieron guardar los datos. Probá de nuevo.</value>
+  </data>
+  <data name="Js_MoverElegirUbicacion" xml:space="preserve">
+    <value>Elegí la nueva ubicación.</value>
+  </data>
+  <data name="Js_MoverError" xml:space="preserve">
+    <value>No se pudo mover. Probá de nuevo.</value>
+  </data>
+  <data name="Js_NotificacionNoMarcada" xml:space="preserve">
+    <value>No se pudo marcar la notificación como leída.</value>
+  </data>
+  <data name="Js_NotificacionesNoMarcadas" xml:space="preserve">
+    <value>No se pudieron marcar las notificaciones como leídas.</value>
+  </data>
+  <data name="Js_NotificacionesNuevas" xml:space="preserve">
+    <value>Llegaron notificaciones nuevas.</value>
+  </data>
+  <data name="Js_NotificacionesCambiaron" xml:space="preserve">
+    <value>Hubo cambios en tus notificaciones.</value>
+  </data>
+  <data name="Js_TicketEstadoError" xml:space="preserve">
+    <value>No se pudo cambiar el estado. Probá de nuevo.</value>
+  </data>
+  <data name="Js_ImagenMuyGrande" xml:space="preserve">
+    <value>La imagen supera 1 MB. Achicala o recortala y volvé a pegarla.</value>
+  </data>
+  <data name="Js_WizardSinCambios" xml:space="preserve">
+    <value>Si presionás &lt;strong&gt;Finalizar&lt;/strong&gt; se guarda igual que estaba.</value>
+  </data>
+  <data name="Js_WizardRevisar" xml:space="preserve">
+    <value>Si algo no está bien, volvé con &lt;strong&gt;Anterior&lt;/strong&gt;; si está todo bien, presioná &lt;strong&gt;Finalizar&lt;/strong&gt;.</value>
+  </data>
+  <data name="Js_WizardUnFaltante" xml:space="preserve">
+    <value>Hay 1 campo obligatorio sin completar.</value>
+  </data>
+  <data name="Js_WizardFaltantes" xml:space="preserve">
+    <value>Hay {0} campos obligatorios sin completar.</value>
+  </data>
+  <data name="Js_TicketYaCargoIncidente" xml:space="preserve">
+    <value>Este ticket ya cargó un incidente en este equipo: se puede ver en el detalle del ticket.</value>
+  </data>
+  <data name="Js_TicketIncidenteImpresora" xml:space="preserve">
+    <value>Al guardar se carga un incidente en la impresora con el título del ticket, la fecha de hoy y la acción «Pendiente».</value>
+  </data>
+  <data name="Js_TicketIncidenteEquipo" xml:space="preserve">
+    <value>Al guardar se carga este incidente en el equipo, con la fecha de hoy y la acción «Pendiente». Después se sigue desde Consultas › Incidentes.</value>
+  </data>
+</root>

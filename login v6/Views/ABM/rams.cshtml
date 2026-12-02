@@ -31,7 +31,7 @@
                     <td>
                         <div class="sgei-acciones">
                             <a class="sgei-accion" title="Editar" aria-label="Editar" href="~/ABM/EditarRam/@a.id_ram" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                            @Html.BotonEliminar(Url.Content("~/ABM/EliminarRam/" + a.id_ram), "¿Eliminar la memoria «" + a.descripcion + "»?")
+                            @Html.BotonEliminar(Url.Content("~/ABM/EliminarRam/" + a.id_ram), string.Format(Message.Comun_ConfirmarEliminar, Message.Abm_Memoria, a.descripcion))
                         </div>
                     </td>
                 </tr>

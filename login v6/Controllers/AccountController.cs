@@ -12,6 +12,7 @@ using login_v6.Models;
 using Model;
 using Negocio.Dominio;
 using login_v6.Seguridad;
+using Negocio.Recursos;
 
 
 namespace login_v6.Controllers
@@ -105,7 +106,7 @@ namespace login_v6.Controllers
                     return RedirectToAction("SendCode", new { ReturnUrl = returnUrl, RememberMe = model.RememberMe });
                 case SignInStatus.Failure:
                 default:
-                    ModelState.AddModelError("", "Intento de inicio de sesión no válido.");
+                    ModelState.AddModelError("", Message.Cuenta_LoginInvalido);
                     return View(model);
             }
         }
@@ -148,7 +149,7 @@ namespace login_v6.Controllers
                     return View("Lockout");
                 case SignInStatus.Failure:
                 default:
-                    ModelState.AddModelError("", "Código no válido.");
+                    ModelState.AddModelError("", Message.Cuenta_CodigoInvalido);
                     return View(model);
             }
         }
