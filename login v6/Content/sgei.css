@@ -658,10 +658,83 @@ label:not(.form-check-label):not(.btn) {
     box-shadow: 0 10px 30px rgba(16, 24, 40, .18);
 }
 
-/* Spinner "Espere..." */
-.sgei-spinner .modal-content {
-    padding: 1.75rem 1rem;
+/* Spinner "Espere...": monograma SGEI que late sobre un fondo azul institucional */
+.sgei-spinner {
+    background: rgba(11, 37, 69, .72);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+.sgei-spinner .modal-dialog { justify-content: center; }
+.sgei-spinner-contenido {
     text-align: center;
+    color: #fff;
+    pointer-events: auto;
+}
+.sgei-spinner-marca {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 1.25rem;
+}
+.sgei-spinner-marca::before,
+.sgei-spinner-marca::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: var(--sgei-primario);
+    animation: sgei-spinner-onda 1.6s cubic-bezier(.2, .6, .35, 1) infinite;
+}
+.sgei-spinner-marca::after { animation-delay: .8s; }
+.sgei-spinner-marca span {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    background: var(--sgei-primario);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .18) inset, 0 12px 28px rgba(0, 0, 0, .35);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    animation: sgei-spinner-latido 1.6s ease-in-out infinite;
+}
+.sgei-spinner-texto {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+}
+.sgei-spinner-puntos span { animation: sgei-spinner-punto 1.2s infinite; }
+.sgei-spinner-puntos span:nth-child(2) { animation-delay: .2s; }
+.sgei-spinner-puntos span:nth-child(3) { animation-delay: .4s; }
+.sgei-spinner-pie {
+    margin-top: .25rem;
+    font-size: .8rem;
+    color: #c9d8ec;
+}
+@keyframes sgei-spinner-onda {
+    0% { transform: scale(1); opacity: .55; }
+    100% { transform: scale(1.75); opacity: 0; }
+}
+@keyframes sgei-spinner-latido {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(.94); }
+}
+@keyframes sgei-spinner-punto {
+    0%, 80%, 100% { opacity: .2; }
+    40% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sgei-spinner-marca::before,
+    .sgei-spinner-marca::after,
+    .sgei-spinner-marca span,
+    .sgei-spinner-puntos span { animation: none; }
+    .sgei-spinner-marca::before,
+    .sgei-spinner-marca::after { opacity: 0; }
+    .sgei-spinner-puntos span { opacity: 1; }
 }
 
 /* Wizard por pasos (jquery.steps): altas y ediciones de equipos */
