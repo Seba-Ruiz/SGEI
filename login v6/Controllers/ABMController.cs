@@ -1174,5 +1174,43 @@ namespace login_v6.Controllers
             return Redirect("~/ABM/proveedores");
         }
 
+        //ABM SERVICIOS (los que piden las tareas de los tickets)
+        public servicio_dominio servicioDominio = new servicio_dominio();
+
+        public ActionResult servicios()
+        {
+            return View(servicioDominio.Listar());
+        }
+
+        public ActionResult Crudservicio(int id = 0)
+        {
+            return View(id == 0 ? new servicio() : servicioDominio.Obtener(id));
+        }
+
+        public ActionResult Guardarservicio(servicio model)
+        {
+            var nuevo = !(model.id_servicio > 0);
+            model.nombre = (model.nombre ?? "").Trim();
+            if (model.nombre.Length == 0) { ModelState.AddModelError("nombre", Message.Servicio_IndicarNombre); return View("Crudservicio", model); }
+            if (NombreRepetido(model, x => x.id_servicio, x => x.nombre, Message.Abm_Servicio)) { return View("Crudservicio", model); }
+            servicioDominio.Guardar(model);
+            this.AvisoGuardado(nuevo, Message.Abm_Servicio, model.nombre);
+            return Redirect("~/ABM/servicios");
+        }
+
+        public ActionResult Editarservicio(int id = 0)
+        {
+            return View("Crudservicio", id == 0 ? new servicio() : servicioDominio.Obtener(id));
+        }
+
+        [HttpPost]
+        public ActionResult Eliminarservicio(int id)
+        {
+            var registro = servicioDominio.Obtener(id);
+            servicioDominio.Eliminar(id);
+            this.AvisoEliminado(Message.Abm_Servicio, registro != null ? registro.nombre : null);
+            return Redirect("~/ABM/servicios");
+        }
+
     }
 }

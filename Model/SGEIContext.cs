@@ -72,6 +72,8 @@ namespace Model
         public virtual DbSet<ticket_comentario> ticket_comentario { get; set; }
         public virtual DbSet<ticket_historial> ticket_historial { get; set; }
         public virtual DbSet<ticket_asignado> ticket_asignado { get; set; }
+        public virtual DbSet<ticket_conformidad> ticket_conformidad { get; set; }
+        public virtual DbSet<servicio> servicio { get; set; }
         public virtual DbSet<ticket_incidente> ticket_incidente { get; set; }
         public virtual DbSet<incidente_comentario> incidente_comentario { get; set; }
         public virtual DbSet<incidente_historial> incidente_historial { get; set; }
@@ -458,6 +460,12 @@ namespace Model
                 .HasMany(e => e.ticket_historial)
                 .WithRequired(e => e.ticket)
                 .HasForeignKey(e => e.id_ticket)
+                .WillCascadeOnDelete(true);
+
+            // Conformidad: uno a uno con el ticket (se borra con él).
+            modelBuilder.Entity<ticket>()
+                .HasOptional(e => e.ticket_conformidad)
+                .WithRequired(e => e.ticket)
                 .WillCascadeOnDelete(true);
 
             modelBuilder.Entity<ticket>()

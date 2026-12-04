@@ -537,4 +537,82 @@
   <data name="Js_TicketIncidenteEquipo" xml:space="preserve">
     <value>Al guardar se carga este incidente en el equipo, con la fecha de hoy y la acción «Pendiente». Después se sigue desde Consultas › Incidentes.</value>
   </data>
+  <data name="Abm_Servicio" xml:space="preserve">
+    <value>el servicio</value>
+  </data>
+  <data name="Ticket_FaltaConformidad" xml:space="preserve">
+    <value>El ticket #{0} requiere la conformidad de servicio firmada antes de pasar a Terminado.</value>
+  </data>
+  <data name="Ticket_SoloAdministradorEdita" xml:space="preserve">
+    <value>Solo un administrador puede editar o eliminar tickets.</value>
+  </data>
+  <data name="Ticket_ConformidadPendiente" xml:space="preserve">
+    <value>Falta la conformidad firmada: el ticket no puede pasar a Terminado hasta que la firme quien recibió la tarea.</value>
+  </data>
+  <data name="Conformidad_IndicarNumero" xml:space="preserve">
+    <value>Ingresá el número de ticket.</value>
+  </data>
+  <data name="Conformidad_TicketNoEncontrado" xml:space="preserve">
+    <value>No se encontró el ticket #{0}, o no tenés acceso a él.</value>
+  </data>
+  <data name="Conformidad_IndicarFirmante" xml:space="preserve">
+    <value>Indicá el nombre y apellido de quien firma.</value>
+  </data>
+  <data name="Conformidad_FirmaVacia" xml:space="preserve">
+    <value>Falta la firma: firmá en el recuadro.</value>
+  </data>
+  <data name="Conformidad_FirmaMuyGrande" xml:space="preserve">
+    <value>La firma es demasiado grande. Borrala y volvé a firmar.</value>
+  </data>
+  <data name="Conformidad_YaFirmada" xml:space="preserve">
+    <value>La conformidad de este ticket ya está firmada.</value>
+  </data>
+  <data name="Conformidad_Firmada" xml:space="preserve">
+    <value>Se registró la conformidad del ticket #{0}, firmada por {1}.</value>
+  </data>
+  <data name="Usuario_IndicarContrasena" xml:space="preserve">
+    <value>Indicá la nueva contraseña.</value>
+  </data>
+  <data name="Usuario_ContrasenasNoCoinciden" xml:space="preserve">
+    <value>Las contraseñas no coinciden.</value>
+  </data>
+  <data name="Usuario_ContrasenaAsignada" xml:space="preserve">
+    <value>Se asignó la nueva contraseña a {0}. Las sesiones que tenía abiertas se cerraron.</value>
+  </data>
+  <data name="Usuario_ContrasenaNoAsignada" xml:space="preserve">
+    <value>No se pudo asignar la contraseña: {0}</value>
+  </data>
+  <data name="Usuario_SinMail" xml:space="preserve">
+    <value>El usuario {0} no tiene un mail cargado.</value>
+  </data>
+  <data name="Usuario_MailReseteoEnviado" xml:space="preserve">
+    <value>Se envió a {0} un mail para restablecer la contraseña.</value>
+  </data>
+  <data name="Usuario_MailReseteoError" xml:space="preserve">
+    <value>No se pudo enviar el mail a {0}: {1}</value>
+  </data>
+  <data name="Usuario_MailReseteoTitulo" xml:space="preserve">
+    <value>Restablecer tu contraseña de SGEI</value>
+  </data>
+  <data name="Usuario_MailReseteoMensaje" xml:space="preserve">
+    <value>{0} pidió restablecer tu contraseña. Entrá con el botón y elegí una contraseña nueva. Si no lo esperabas, avisale al área de Sistemas.</value>
+  </data>
+  <data name="Usuario_MailReseteoBoton" xml:space="preserve">
+    <value>Restablecer contraseña</value>
+  </data>
+  <data name="Usuario_NoExiste" xml:space="preserve">
+    <value>El usuario ya no existe.</value>
+  </data>
+  <data name="Js_FirmaVacia" xml:space="preserve">
+    <value>Firmá en el recuadro antes de confirmar.</value>
+  </data>
+  <data name="Js_ContrasenasNoCoinciden" xml:space="preserve">
+    <value>Las contraseñas no coinciden.</value>
+  </data>
+  <data name="Ticket_ElegirServicio" xml:space="preserve">
+    <value>Elegí el servicio que pide la tarea.</value>
+  </data>
+  <data name="Servicio_IndicarNombre" xml:space="preserve">
+    <value>Indicá el nombre del servicio.</value>
+  </data>
 </root>

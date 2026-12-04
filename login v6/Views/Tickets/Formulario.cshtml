@@ -6,6 +6,8 @@
     var titulo = editando ? "Editar ticket #" + Model.Id : "Nuevo ticket";
     ViewBag.Title = titulo;
     var usuarios = (List<DTO_Usuario>)ViewBag.Usuarios;
+    var servicios = (List<DTO_Opcion>)ViewBag.Servicios;
+    var esAdmin = (bool)ViewBag.EsAdministrador;
     var prevista = Model.FechaPrevista.HasValue ? Model.FechaPrevista.Value.ToString("yyyy-MM-dd") : "";
 }
 
@@ -65,6 +67,23 @@
                     @Html.ValidationMessageFor(x => x.FechaPrevista, null, new { @class = "text-danger small" })
                 </div>
 
+                <div class="col-md-6">
+                    <label class="form-label" for="Solicitante">Quién pide la tarea <span class="text-muted fw-normal">(opcional)</span></label>
+                    @Html.TextBoxFor(x => x.Solicitante, new { @class = "form-control", maxlength = Tickets.LargoSolicitante, placeholder = "Ej.: Dra. Laura Gómez", autocomplete = "off" })
+                    @Html.ValidationMessageFor(x => x.Solicitante, null, new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label sgei-requerido" for="ServicioId">Servicio que pide la tarea</label>
+                    <select class="form-select" id="ServicioId" name="ServicioId" required data-buscable data-placeholder="Elegí el servicio…">
+                        <option value=""></option>
+                        @foreach (var s in servicios)
+                        {
+                            <option value="@s.Id" @(s.Id == Model.ServicioId ? "selected" : "")>@s.Texto</option>
+                        }
+                    </select>
+                    @Html.ValidationMessageFor(x => x.ServicioId, null, new { @class = "text-danger small" })
+                </div>
+
                 <div class="col-12">
                     <span class="form-label d-block sgei-requerido" id="etiqueta-prioridad">Prioridad</span>
                     <div class="sgei-prioridades" role="radiogroup" aria-labelledby="etiqueta-prioridad">
@@ -121,6 +140,25 @@
                     <div class="form-text">Podés pegar imágenes (hasta 1 MB cada una), tablas y links.</div>
                     @Html.ValidationMessageFor(x => x.Descripcion, null, new { @class = "text-danger small" })
                 </div>
+
+                @if (esAdmin)
+                {
+                    @* Conformidad de servicio: solo la habilita un administrador. *@
+                    <div class="col-12">
+                        <div class="sgei-conformidad-opcion">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" role="switch" id="RequiereConformidad" name="RequiereConformidad" value="true"
+                                       @(Model.RequiereConformidad ? "checked" : "") aria-describedby="ayuda-conformidad" />
+                                <input type="hidden" name="RequiereConformidad" value="false" />
+                                <label class="form-check-label fw-semibold" for="RequiereConformidad">Conformidad de servicio</label>
+                            </div>
+                            <div class="form-text" id="ayuda-conformidad">
+                                Para pasar a <strong>Terminado</strong> hace falta la firma de quien recibió la tarea. El técnico la toma desde
+                                <strong>Tickets › Conformidad</strong>, con el número del ticket.
+                            </div>
+                        </div>
+                    </div>
+                }
             </div>
         </div>
         <div class="card-footer">

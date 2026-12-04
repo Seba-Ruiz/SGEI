@@ -8,7 +8,7 @@
 *@
 @{
     var puedeMover = (bool)ViewData["puedeMover"];
-    var buscar = string.Join(" ", "#" + Model.Id, Model.Titulo, Model.AsignadosTexto, Model.CreadoPor, Model.Equipo).ToLowerInvariant();
+    var buscar = string.Join(" ", "#" + Model.Id, Model.Titulo, Model.AsignadosTexto, Model.CreadoPor, Model.Equipo, Model.Servicio, Model.Solicitante).ToLowerInvariant();
     const int AvataresVisibles = 3;
     var resto = Model.Asignados.Count - AvataresVisibles;
 }
@@ -40,6 +40,25 @@
         <span class="sgei-ticket-plazo-texto">@Model.TextoPlazo</span>
         <span class="sgei-ticket-fecha">@Model.FechaPrevista.ToString("dd/MM")</span>
     </div>
+
+    @if (Model.Servicio != null || Model.RequiereConformidad)
+    {
+        <div class="sgei-ticket-servicio">
+            @if (Model.Servicio != null)
+            {
+                <span class="sgei-ticket-servicio-nombre" title="Servicio que pide la tarea@(Model.Solicitante != null ? " · " + Model.Solicitante : "")">
+                    <i class="bi bi-hospital" aria-hidden="true"></i><span>@Model.Servicio</span>
+                </span>
+            }
+            @if (Model.RequiereConformidad)
+            {
+                <span class="sgei-ticket-conformidad@(Model.ConformidadFirmada ? " firmada" : "")"
+                      title="@(Model.ConformidadFirmada ? "Conformidad de servicio firmada" : "Requiere conformidad de servicio firmada para terminarse")">
+                    <i class="bi @(Model.ConformidadFirmada ? "bi-patch-check-fill" : "bi-pen")" aria-hidden="true"></i>@(Model.ConformidadFirmada ? "Conforme" : "Conformidad")
+                </span>
+            }
+        </div>
+    }
 
     <div class="sgei-ticket-meta">
         <span class="sgei-ticket-alta" title="Creado el @Model.FechaAlta.ToString("dd/MM/yyyy HH:mm")">

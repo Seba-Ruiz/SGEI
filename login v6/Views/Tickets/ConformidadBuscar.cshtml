@@ -1,0 +1,47 @@
+﻿@{
+    ViewBag.Title = "Conformidad de servicio";
+    var error = ViewBag.Error as string;
+}
+@*
+    Pantalla del técnico: ingresa el número del ticket para mostrarle el detalle al solicitante y tomar su firma de
+    conformidad (Tickets/Conformidad/{id}).
+*@
+
+<div class="sgei-encabezado">
+    <div>
+        <h4 class="page-title">Conformidad de servicio</h4>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/Inicio/Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">Tickets</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Conformidad</li>
+        </ol>
+    </div>
+</div>
+
+<div class="sgei-conformidad-buscar">
+    <div class="card sgei-form-card">
+        <div class="card-header">
+            <span class="sgei-form-card-icono"><i class="bi bi-pen" aria-hidden="true"></i></span>
+            <div>
+                <h5 class="sgei-form-card-titulo">Buscar el ticket</h5>
+                <p class="sgei-form-card-ayuda">Ingresá el número del ticket para mostrarle el detalle a quien pidió la tarea y tomar su firma.</p>
+            </div>
+        </div>
+        @using (Html.BeginForm("Conformidad", "Tickets", FormMethod.Get))
+        {
+            <div class="card-body">
+                @if (error != null)
+                {
+                    <div class="alert alert-danger py-2 d-flex align-items-center gap-2" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>@error</div>
+                }
+                <label class="form-label sgei-requerido" for="numero">Número de ticket</label>
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text">#</span>
+                    <input type="number" class="form-control" id="numero" name="numero" min="1" required autofocus inputmode="numeric"
+                           value="@ViewBag.Numero" placeholder="Ej.: 24" title="@Message.Conformidad_IndicarNumero" />
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1" aria-hidden="true"></i>Buscar</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>

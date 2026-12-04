@@ -131,7 +131,7 @@ namespace login_v6.Helpers
 
     /// <summary>
     /// Navegación de SGEI. Menú lateral: Inicio, Dashboard, Equipos, Consultas (incidentes, insumos y bajas de todos
-    /// los equipos) y Administración (Usuarios, Proveedores).
+    /// los equipos) y Administración (Usuarios, Proveedores, Servicios).
     /// Lo propio de cada equipo (alta, preventivos, ingresos, búsquedas y gestión) está en la barra de ese equipo,
     /// arriba de sus pantallas (Views/Shared/_BarraEquipo.cshtml). Para sumar una pantalla alcanza con agregarla acá.
     /// </summary>
@@ -153,6 +153,7 @@ namespace login_v6.Helpers
         /// <summary>Board de tickets; queda marcado en todas las pantallas de TicketsController.</summary>
         public static readonly ItemMenu Tickets = I("Tickets", "Tickets", "Index");
         public static readonly ItemMenu Proveedores = I("Proveedores", "ABM", "proveedores", soloAdministrador: true);
+        public static readonly ItemMenu Servicios = I("Servicios", "ABM", "servicios", soloAdministrador: true);
 
         public static readonly IList<Equipo> Equipos = new[]
         {

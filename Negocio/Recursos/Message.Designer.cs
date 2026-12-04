@@ -178,6 +178,15 @@ namespace Negocio.Recursos {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a el servicio.
+        /// </summary>
+        public static string Abm_Servicio {
+            get {
+                return ResourceManager.GetString("Abm_Servicio", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a el sistema operativo.
         /// </summary>
         public static string Abm_SistemaOperativo {
@@ -435,6 +444,69 @@ namespace Negocio.Recursos {
         public static string Comun_TipoEquipoDesconocido {
             get {
                 return ResourceManager.GetString("Comun_TipoEquipoDesconocido", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Se registró la conformidad del ticket #{0}, firmada por {1}..
+        /// </summary>
+        public static string Conformidad_Firmada {
+            get {
+                return ResourceManager.GetString("Conformidad_Firmada", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a La firma es demasiado grande. Borrala y volvé a firmar..
+        /// </summary>
+        public static string Conformidad_FirmaMuyGrande {
+            get {
+                return ResourceManager.GetString("Conformidad_FirmaMuyGrande", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Falta la firma: firmá en el recuadro..
+        /// </summary>
+        public static string Conformidad_FirmaVacia {
+            get {
+                return ResourceManager.GetString("Conformidad_FirmaVacia", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Indicá el nombre y apellido de quien firma..
+        /// </summary>
+        public static string Conformidad_IndicarFirmante {
+            get {
+                return ResourceManager.GetString("Conformidad_IndicarFirmante", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ingresá el número de ticket..
+        /// </summary>
+        public static string Conformidad_IndicarNumero {
+            get {
+                return ResourceManager.GetString("Conformidad_IndicarNumero", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se encontró el ticket #{0}, o no tenés acceso a él..
+        /// </summary>
+        public static string Conformidad_TicketNoEncontrado {
+            get {
+                return ResourceManager.GetString("Conformidad_TicketNoEncontrado", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a La conformidad de este ticket ya está firmada..
+        /// </summary>
+        public static string Conformidad_YaFirmada {
+            get {
+                return ResourceManager.GetString("Conformidad_YaFirmada", resourceCulture);
             }
         }
         
@@ -1015,11 +1087,29 @@ namespace Negocio.Recursos {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Las contraseñas no coinciden..
+        /// </summary>
+        public static string Js_ContrasenasNoCoinciden {
+            get {
+                return ResourceManager.GetString("Js_ContrasenasNoCoinciden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a No se pudieron guardar los datos. Probá de nuevo..
         /// </summary>
         public static string Js_CuentaNoGuardada {
             get {
                 return ResourceManager.GetString("Js_CuentaNoGuardada", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Firmá en el recuadro antes de confirmar..
+        /// </summary>
+        public static string Js_FirmaVacia {
+            get {
+                return ResourceManager.GetString("Js_FirmaVacia", resourceCulture);
             }
         }
         
@@ -1312,6 +1402,15 @@ namespace Negocio.Recursos {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Indicá el nombre del servicio..
+        /// </summary>
+        public static string Servicio_IndicarNombre {
+            get {
+                return ResourceManager.GetString("Servicio_IndicarNombre", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Alguno de los usuarios elegidos ya no existe..
         /// </summary>
         public static string Ticket_AsignadoNoExiste {
@@ -1335,6 +1434,15 @@ namespace Negocio.Recursos {
         public static string Ticket_ConfirmarEliminar {
             get {
                 return ResourceManager.GetString("Ticket_ConfirmarEliminar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Falta la conformidad firmada: el ticket no puede pasar a Terminado hasta que la firme quien recibió la tarea..
+        /// </summary>
+        public static string Ticket_ConformidadPendiente {
+            get {
+                return ResourceManager.GetString("Ticket_ConformidadPendiente", resourceCulture);
             }
         }
         
@@ -1393,6 +1501,15 @@ namespace Negocio.Recursos {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Elegí el servicio que pide la tarea..
+        /// </summary>
+        public static string Ticket_ElegirServicio {
+            get {
+                return ResourceManager.GetString("Ticket_ElegirServicio", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Se eliminó el ticket #{0}{1}..
         /// </summary>
         public static string Ticket_Eliminado {
@@ -1416,6 +1533,15 @@ namespace Negocio.Recursos {
         public static string Ticket_EstadoDesconocido {
             get {
                 return ResourceManager.GetString("Ticket_EstadoDesconocido", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a El ticket #{0} requiere la conformidad de servicio firmada antes de pasar a Terminado..
+        /// </summary>
+        public static string Ticket_FaltaConformidad {
+            get {
+                return ResourceManager.GetString("Ticket_FaltaConformidad", resourceCulture);
             }
         }
         
@@ -1465,11 +1591,119 @@ namespace Negocio.Recursos {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Solo un administrador puede editar o eliminar tickets..
+        /// </summary>
+        public static string Ticket_SoloAdministradorEdita {
+            get {
+                return ResourceManager.GetString("Ticket_SoloAdministradorEdita", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Solo las personas asignadas o un administrador pueden cambiar el estado..
         /// </summary>
         public static string Ticket_SoloAsignadosCambianEstado {
             get {
                 return ResourceManager.GetString("Ticket_SoloAsignadosCambianEstado", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Se asignó la nueva contraseña a {0}. Las sesiones que tenía abiertas se cerraron..
+        /// </summary>
+        public static string Usuario_ContrasenaAsignada {
+            get {
+                return ResourceManager.GetString("Usuario_ContrasenaAsignada", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo asignar la contraseña: {0}.
+        /// </summary>
+        public static string Usuario_ContrasenaNoAsignada {
+            get {
+                return ResourceManager.GetString("Usuario_ContrasenaNoAsignada", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Las contraseñas no coinciden..
+        /// </summary>
+        public static string Usuario_ContrasenasNoCoinciden {
+            get {
+                return ResourceManager.GetString("Usuario_ContrasenasNoCoinciden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Indicá la nueva contraseña..
+        /// </summary>
+        public static string Usuario_IndicarContrasena {
+            get {
+                return ResourceManager.GetString("Usuario_IndicarContrasena", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Restablecer contraseña.
+        /// </summary>
+        public static string Usuario_MailReseteoBoton {
+            get {
+                return ResourceManager.GetString("Usuario_MailReseteoBoton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Se envió a {0} un mail para restablecer la contraseña..
+        /// </summary>
+        public static string Usuario_MailReseteoEnviado {
+            get {
+                return ResourceManager.GetString("Usuario_MailReseteoEnviado", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudo enviar el mail a {0}: {1}.
+        /// </summary>
+        public static string Usuario_MailReseteoError {
+            get {
+                return ResourceManager.GetString("Usuario_MailReseteoError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a {0} pidió restablecer tu contraseña. Entrá con el botón y elegí una contraseña nueva. Si no lo esperabas, avisale al área de Sistemas..
+        /// </summary>
+        public static string Usuario_MailReseteoMensaje {
+            get {
+                return ResourceManager.GetString("Usuario_MailReseteoMensaje", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Restablecer tu contraseña de SGEI.
+        /// </summary>
+        public static string Usuario_MailReseteoTitulo {
+            get {
+                return ResourceManager.GetString("Usuario_MailReseteoTitulo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a El usuario ya no existe..
+        /// </summary>
+        public static string Usuario_NoExiste {
+            get {
+                return ResourceManager.GetString("Usuario_NoExiste", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a El usuario {0} no tiene un mail cargado..
+        /// </summary>
+        public static string Usuario_SinMail {
+            get {
+                return ResourceManager.GetString("Usuario_SinMail", resourceCulture);
             }
         }
     }

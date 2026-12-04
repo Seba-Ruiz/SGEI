@@ -12,12 +12,13 @@ namespace Negocio.Servicio
     {
         public const byte Pendiente = 1;
         public const byte EnCurso = 2;
+        /// <summary>Ya no se usa (los tickets bloqueados pasaron a En curso); queda para mostrar el historial viejo.</summary>
         public const byte Bloqueado = 3;
         public const byte Terminado = 4;
 
-        public static readonly byte[] Todos = { Pendiente, EnCurso, Bloqueado, Terminado };
+        public static readonly byte[] Todos = { Pendiente, EnCurso, Terminado };
 
-        public static bool EsValido(byte estado) { return estado >= Pendiente && estado <= Terminado; }
+        public static bool EsValido(byte estado) { return Todos.Contains(estado); }
 
         public static string Nombre(byte estado)
         {
@@ -64,6 +65,7 @@ namespace Negocio.Servicio
     public class Tickets
     {
         public const int LargoTitulo = 150;
+        public const int LargoSolicitante = 150;
         /// <summary>Días que un ticket terminado sigue en el board.</summary>
         public const int DiasTerminadosEnBoard = 30;
 
@@ -122,22 +124,54 @@ namespace Negocio.Servicio
 
         // ------------------------------------------------------------------ Listados
 
-        /// <summary>Tickets del board: los abiertos y los terminados en los últimos <see cref="DiasTerminadosEnBoard"/> días.</summary>
-        public List<DTO_TicketTarjeta> Board()
+        /// <summary>
+        /// Tickets del board: los abiertos y los terminados en los últimos <see cref="DiasTerminadosEnBoard"/> días.
+        /// soloDeUsuario: si viene (rol operador), solo los que creó o tiene asignados.
+        /// </summary>
+        public List<DTO_TicketTarjeta> Board(string soloDeUsuario = null)
         {
             var desde = DateTime.Today.AddDays(-DiasTerminadosEnBoard);
             using (var ctx = new SGEIContext())
             {
-                return Tarjetas(ctx, ctx.ticket.Where(t => t.estado != EstadosTicket.Terminado || t.fecha_fin >= desde));
+                return Tarjetas(ctx, Visibles(ctx, soloDeUsuario).Where(t => t.estado != EstadosTicket.Terminado || t.fecha_fin >= desde));
             }
         }
 
-        /// <summary>Todos los tickets (grilla "Todos los tickets").</summary>
-        public List<DTO_TicketTarjeta> Listar()
+        /// <summary>Todos los tickets (grilla "Todos los tickets"); con soloDeUsuario, solo los que creó o tiene asignados.</summary>
+        public List<DTO_TicketTarjeta> Listar(string soloDeUsuario = null)
         {
             using (var ctx = new SGEIContext())
             {
-                return Tarjetas(ctx, ctx.ticket);
+                return Tarjetas(ctx, Visibles(ctx, soloDeUsuario));
+            }
+        }
+
+        /// <summary>¿El usuario puede ver el ticket? (el operador, solo los que creó o tiene asignados).</summary>
+        public bool PuedeVer(int id, string usuarioId, bool esAdministrador)
+        {
+            using (var ctx = new SGEIContext())
+            {
+                return Visibles(ctx, esAdministrador ? null : usuarioId).Any(t => t.id_ticket == id);
+            }
+        }
+
+        private static IQueryable<ticket> Visibles(SGEIContext ctx, string soloDeUsuario)
+        {
+            if (string.IsNullOrEmpty(soloDeUsuario)) { return ctx.ticket; }
+            return ctx.ticket.Where(t => t.creado_por_id == soloDeUsuario || t.ticket_asignado.Any(a => a.usuario_id == soloDeUsuario));
+        }
+
+        // ------------------------------------------------------------------ Servicios
+
+        /// <summary>Servicios activos para elegir (más el que ya tenía el ticket, aunque esté dado de baja).</summary>
+        public List<DTO_Opcion> ServiciosParaElegir(int? incluirId = null)
+        {
+            using (var ctx = new SGEIContext())
+            {
+                return ctx.servicio.Where(s => s.fecha_baja == null || s.id_servicio == incluirId)
+                    .OrderBy(s => s.nombre)
+                    .Select(s => new DTO_Opcion { Id = s.id_servicio, Texto = s.nombre })
+                    .ToList();
             }
         }
 
@@ -156,10 +190,13 @@ namespace Negocio.Servicio
                 {
                     t.id_ticket, t.titulo, t.prioridad, t.estado, t.creado_por_id, t.fecha_alta, t.fecha_prevista,
                     t.fecha_estado, t.fecha_fin, t.tipo_equipo, t.id_equipo, comentarios = t.ticket_comentario.Count(),
-                    asignados = t.ticket_asignado.Select(a => a.usuario_id)
+                    asignados = t.ticket_asignado.Select(a => a.usuario_id),
+                    t.solicitante, t.id_servicio, t.requiere_conformidad,
+                    conformidad = t.ticket_conformidad != null
                 })
                 .ToList();
             var usuarios = Usuarios(ctx);
+            var servicios = ctx.servicio.ToDictionary(s => s.id_servicio, s => s.nombre);
             var equipos = EquiposDe(ctx, filas.Select(f => Tuple.Create(f.tipo_equipo, f.id_equipo)));
 
             return filas.Select(f => new DTO_TicketTarjeta
@@ -179,7 +216,12 @@ namespace Negocio.Servicio
                 TipoEquipo = f.tipo_equipo,
                 EquipoId = f.id_equipo,
                 Equipo = TextoEquipo(equipos, f.tipo_equipo, f.id_equipo),
-                Comentarios = f.comentarios
+                Comentarios = f.comentarios,
+                Solicitante = f.solicitante,
+                ServicioId = f.id_servicio,
+                Servicio = f.id_servicio != null && servicios.ContainsKey(f.id_servicio.Value) ? servicios[f.id_servicio.Value] : null,
+                RequiereConformidad = f.requiere_conformidad,
+                ConformidadFirmada = f.conformidad
             })
             // Más urgente primero; a igual prioridad, el que vence antes.
             .OrderByDescending(t => t.Prioridad).ThenBy(t => t.FechaPrevista).ThenBy(t => t.Id)
@@ -276,7 +318,8 @@ namespace Negocio.Servicio
                 {
                     Id = t.id_ticket, Titulo = t.titulo, Descripcion = t.descripcion, Prioridad = t.prioridad,
                     AsignadosIds = t.ticket_asignado.Select(a => a.usuario_id).ToList(),
-                    FechaPrevista = t.fecha_prevista, TipoEquipo = t.tipo_equipo, EquipoId = t.id_equipo
+                    FechaPrevista = t.fecha_prevista, TipoEquipo = t.tipo_equipo, EquipoId = t.id_equipo,
+                    Solicitante = t.solicitante, ServicioId = t.id_servicio, RequiereConformidad = t.requiere_conformidad
                 };
             }
         }
@@ -297,6 +340,7 @@ namespace Negocio.Servicio
                 var idEquipo = tipo != null ? f.EquipoId : null;
                 var descripcion = HtmlSeguro.EstaVacio(f.Descripcion) ? null : HtmlSeguro.Limpiar(f.Descripcion);
                 var asignados = (f.AsignadosIds ?? new List<string>()).Where(a => !string.IsNullOrEmpty(a)).Distinct().ToList();
+                var solicitante = string.IsNullOrWhiteSpace(f.Solicitante) ? null : f.Solicitante.Trim();
 
                 ticket t;
                 if (f.Id == 0)
@@ -327,6 +371,17 @@ namespace Negocio.Servicio
                         cambio("EQUIPO", TextoEquipo(equipos, t.tipo_equipo, t.id_equipo), TextoEquipo(equipos, tipo, idEquipo));
                     }
                     if ((t.descripcion ?? "") != (descripcion ?? "")) { t.ticket_historial.Add(Historial(usuarioId, ahora, "DESCRIPCION", null, null)); }
+                    cambio("SOLICITANTE", t.solicitante, solicitante);
+                    if (t.id_servicio != f.ServicioId)
+                    {
+                        var servicios = ctx.servicio.ToDictionary(s => s.id_servicio, s => s.nombre);
+                        Func<int?, string> nombreServicio = s => s != null && servicios.ContainsKey(s.Value) ? servicios[s.Value] : null;
+                        cambio("SERVICIO", nombreServicio(t.id_servicio), nombreServicio(f.ServicioId));
+                    }
+                    if (t.requiere_conformidad != f.RequiereConformidad)
+                    {
+                        t.ticket_historial.Add(Historial(usuarioId, ahora, "CONFORMIDAD_REQ", null, f.RequiereConformidad ? "Sí" : "No"));
+                    }
                 }
 
                 t.titulo = f.Titulo;
@@ -343,8 +398,60 @@ namespace Negocio.Servicio
                 t.fecha_prevista = f.FechaPrevista.Value.Date;
                 t.tipo_equipo = tipo;
                 t.id_equipo = idEquipo;
+                t.solicitante = solicitante;
+                t.id_servicio = f.ServicioId;
+                t.requiere_conformidad = f.RequiereConformidad;
                 ctx.SaveChanges();
                 return t.id_ticket;
+            }
+        }
+
+        // ------------------------------------------------------------------ Conformidad de servicio
+
+        /// <summary>Largo máximo de la imagen de la firma (PNG).</summary>
+        public const int MaximoFirmaBytes = 600 * 1024;
+        public const int LargoFirmante = 150;
+
+        /// <summary>Conformidad firmada del ticket, o null si todavía no se firmó.</summary>
+        public DTO_TicketConformidad Conformidad(int idTicket)
+        {
+            using (var ctx = new SGEIContext())
+            {
+                var c = ctx.ticket_conformidad.Find(idTicket);
+                if (c == null) { return null; }
+                return new DTO_TicketConformidad
+                {
+                    Firmante = c.firmante, Fecha = c.fecha, Firma = c.firma, TecnicoId = c.tecnico_id,
+                    Tecnico = NombreDe(Usuarios(ctx), c.tecnico_id)
+                };
+            }
+        }
+
+        /// <summary>
+        /// Guarda la firma de conformidad (PNG) de quien recibió la tarea, tomada por el técnico. Queda en el historial.
+        /// Devuelve un mensaje de error, o null si se pudo.
+        /// </summary>
+        public string FirmarConformidad(int idTicket, string firmante, byte[] firmaPng, string tecnicoId)
+        {
+            firmante = (firmante ?? "").Trim();
+            if (firmante.Length == 0) { return Message.Conformidad_IndicarFirmante; }
+            if (firmante.Length > LargoFirmante) { return string.Format(Message.Comun_MaximoCaracteres, LargoFirmante); }
+            if (firmaPng == null || firmaPng.Length < 8 || firmaPng[0] != 0x89 || firmaPng[1] != 0x50 || firmaPng[2] != 0x4E || firmaPng[3] != 0x47)
+            {
+                return Message.Conformidad_FirmaVacia;
+            }
+            if (firmaPng.Length > MaximoFirmaBytes) { return Message.Conformidad_FirmaMuyGrande; }
+
+            using (var ctx = new SGEIContext())
+            {
+                var t = ctx.ticket.Find(idTicket);
+                if (t == null) { return Message.Ticket_NoExiste; }
+                if (t.ticket_conformidad != null) { return Message.Conformidad_YaFirmada; }
+                var ahora = DateTime.Now;
+                t.ticket_conformidad = new ticket_conformidad { firmante = firmante, firma = firmaPng, fecha = ahora, tecnico_id = tecnicoId };
+                t.ticket_historial.Add(Historial(tecnicoId, ahora, "CONFORMIDAD", null, firmante));
+                ctx.SaveChanges();
+                return null;
             }
         }
 
@@ -358,6 +465,11 @@ namespace Negocio.Servicio
                 if (t == null) { return Message.Ticket_NoExiste; }
                 if (!esAdministrador && !t.ticket_asignado.Any(a => a.usuario_id == usuarioId)) { return Message.Ticket_SoloAsignadosCambianEstado; }
                 if (t.estado == estado) { return null; }
+                // Con conformidad de servicio, solo pasa a Terminado si ya está firmada.
+                if (estado == EstadosTicket.Terminado && t.requiere_conformidad && t.ticket_conformidad == null)
+                {
+                    return string.Format(Message.Ticket_FaltaConformidad, id);
+                }
 
                 var ahora = DateTime.Now;
                 t.ticket_historial.Add(Historial(usuarioId, ahora, "ESTADO", EstadosTicket.Nombre(t.estado), EstadosTicket.Nombre(estado)));

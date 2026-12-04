@@ -1,73 +1,109 @@
-﻿
-@{
-    ViewBag.Title = "Detalle";
+﻿@{
+    ViewBag.Title = "Funcionalidades por rol";
+
+    // Qué puede hacer cada rol, por módulo: [módulo, funcionalidad, administrador, operador, aclaración del operador].
+    var permisos = new[]
+    {
+        new { Modulo = "Equipos", Funcion = "Ver las grillas y el detalle de los equipos", Admin = true, Operador = true, Nota = "" },
+        new { Modulo = "Equipos", Funcion = "Dar de alta, editar, mover y dar de baja equipos", Admin = true, Operador = true, Nota = "" },
+        new { Modulo = "Equipos", Funcion = "Gestión de catálogos (ubicaciones, modelos, incidentes, insumos...)", Admin = true, Operador = false, Nota = "" },
+        new { Modulo = "Equipos", Funcion = "Ingresos de insumos y mantenimiento preventivo", Admin = true, Operador = true, Nota = "" },
+        new { Modulo = "Consultas", Funcion = "Incidentes, insumos colocados y bajas", Admin = true, Operador = true, Nota = "" },
+        new { Modulo = "Consultas", Funcion = "Observaciones en incidentes", Admin = true, Operador = true, Nota = "Cada uno edita o elimina solo las suyas" },
+        new { Modulo = "Tickets", Funcion = "Ver tickets en el board y en la lista", Admin = true, Operador = true, Nota = "Solo los que creó o tiene asignados" },
+        new { Modulo = "Tickets", Funcion = "Crear tickets y asignarlos", Admin = true, Operador = true, Nota = "" },
+        new { Modulo = "Tickets", Funcion = "Editar y eliminar tickets", Admin = true, Operador = false, Nota = "" },
+        new { Modulo = "Tickets", Funcion = "Pedir conformidad de servicio al crear o editar", Admin = true, Operador = false, Nota = "" },
+        new { Modulo = "Tickets", Funcion = "Cambiar el estado", Admin = true, Operador = true, Nota = "Solo de los tickets que tiene asignados" },
+        new { Modulo = "Tickets", Funcion = "Tomar la firma de conformidad", Admin = true, Operador = true, Nota = "Solo de sus tickets" },
+        new { Modulo = "Tickets", Funcion = "Comentar", Admin = true, Operador = true, Nota = "Cada uno edita o elimina solo los suyos" },
+        new { Modulo = "Dashboard", Funcion = "Equipos, incidentes y sistemas operativos", Admin = true, Operador = true, Nota = "" },
+        new { Modulo = "Dashboard", Funcion = "Tickets por estado", Admin = true, Operador = true, Nota = "Solo sus tickets" },
+        new { Modulo = "Dashboard", Funcion = "Tickets por usuario", Admin = true, Operador = false, Nota = "" },
+        new { Modulo = "Administración", Funcion = "Usuarios: alta, edición y rol", Admin = true, Operador = false, Nota = "" },
+        new { Modulo = "Administración", Funcion = "Asignar contraseñas y enviar el mail para restablecerlas", Admin = true, Operador = false, Nota = "" },
+        new { Modulo = "Administración", Funcion = "Roles, proveedores y servicios", Admin = true, Operador = false, Nota = "" },
+        new { Modulo = "Mi cuenta", Funcion = "Ver y editar sus datos, cambiar su contraseña", Admin = true, Operador = true, Nota = "" },
+        new { Modulo = "Notificaciones", Funcion = "Campana y mails de tickets asignados y cambios de estado", Admin = true, Operador = true, Nota = "" }
+    };
 }
+@*
+    Gestión de usuarios › Roles › Detalle: qué puede hacer cada rol. Si cambian los permisos (SoloAdministrador,
+    TicketsController, InicioController, _MenuLateral), actualizar esta tabla.
+*@
 
-<ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="~/Role/Index">Roles</a></li>
-    <li class="breadcrumb-item active" aria-current="page">@("Detalle de funcionalidades de usuarios.") </li>
-</ol>
-<div class="col-lg-6">
-    <div class="card card-acento-primary">
-        <div class="card-header">
-            <h3 class="card-title mb-0">ADMINISTRADOR</h3>
+<div class="sgei-encabezado">
+    <div>
+        <h4 class="page-title">Funcionalidades por rol</h4>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/Inicio/Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="~/Role/Index">Roles</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Detalle</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="sgei-rol-tarjeta sgei-rol-admin">
+            <span class="sgei-rol-icono" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+            <div>
+                <h5>Administrador</h5>
+                <p>Puede hacer todo en el sistema: equipos, catálogos, tickets de todos, usuarios, roles y contraseñas.</p>
+            </div>
         </div>
-        <div class="card-body">
-            <p>
-                Modulo de ABM
-            </p>
-            <p>
-                Gestion de Usuarios
-            </p>
-            <p>
-                Modulo de Consultas
-            </p>
-            <p>
-                Alta de Equipamiento
-            </p>
-            <p>
-                Agregar Insumos a equipos
-            </p>
-            <p>
-                Carga de Incidentes a equipos
-            </p>
-            <p>
-                Editar equipos
-            </p>
-            <p>
-                Mover Equipos
-            </p>
-            <p>
-                Bajas de Equipos
-            </p>
+    </div>
+    <div class="col-md-6">
+        <div class="sgei-rol-tarjeta sgei-rol-operador">
+            <span class="sgei-rol-icono" aria-hidden="true"><i class="bi bi-person-gear"></i></span>
+            <div>
+                <h5>Operador</h5>
+                <p>Trabaja con los equipos y con sus tickets: los que creó o tiene asignados. No administra usuarios ni catálogos.</p>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="col-lg-6">
-    <div class="card card-acento-danger">
-        <div class="card-header">
-            <h3 class="card-title mb-0">OPERARIO</h3>
-        </div>
-        <div class="card-body">
-            <p>
-                Alta de Equipamiento
-            </p>
-            <p>
-                Agregar Insumos a equipos
-            </p>
-            <p>
-                Carga de Incidentes a equipos
-            </p>
-            <p>
-                Editar equipos
-            </p>
-            <p>
-                Mover Equipos
-            </p>
-            <p>
-                Bajas de Equipos
-            </p>
-        </div>
+<div class="card-box">
+    <div class="table-responsive">
+        <table class="table align-middle sgei-roles-tabla mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Funcionalidad</th>
+                    <th scope="col" class="text-center">Administrador</th>
+                    <th scope="col" class="text-center">Operador</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var grupo in permisos.GroupBy(p => p.Modulo))
+                {
+                    <tr class="sgei-roles-modulo"><th scope="colgroup" colspan="3">@grupo.Key</th></tr>
+                    foreach (var p in grupo)
+                    {
+                        <tr>
+                            <td>@p.Funcion</td>
+                            <td class="text-center">@Permiso(p.Admin, "")</td>
+                            <td class="text-center">@Permiso(p.Operador, p.Nota)</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
     </div>
 </div>
+
+@helper Permiso(bool puede, string nota)
+{
+    if (puede)
+    {
+        <span class="sgei-permiso sgei-permiso-si"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Sí</span>
+        if (!string.IsNullOrEmpty(nota))
+        {
+            <div class="sgei-permiso-nota">@nota</div>
+        }
+    }
+    else
+    {
+        <span class="sgei-permiso sgei-permiso-no"><i class="bi bi-x-circle" aria-hidden="true"></i>No</span>
+    }
+}

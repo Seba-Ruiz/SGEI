@@ -22,6 +22,8 @@
         new { Id = "usuarios", Titulo = "Tickets por usuario", Ayuda = "Asignados a cada persona, por estado", Columnas = "col-xl-7 col-md-6", Alto = 320, Link = Url.Action("Index", "Tickets"), TextoLink = "Ir al board" },
         new { Id = "sistemas", Titulo = "Computadoras por sistema operativo", Ayuda = "Computadoras activas, según su último detalle", Columnas = "col-xl-5", Alto = 320, Link = Url.Action("Index", "Computadora"), TextoLink = "Ver computadoras" }
     };
+    // El operador ve solo sus tickets por estado: el gráfico por usuario es para el administrador.
+    if (!User.EsAdministrador()) { graficos = graficos.Where(g => g.Id != "usuarios").ToArray(); }
 }
 
 <div class="sgei-encabezado">

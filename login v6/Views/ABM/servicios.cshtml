@@ -1,0 +1,42 @@
+﻿@model List<Model.servicio>
+@{
+    ViewBag.Title = "Servicios";
+}
+@* Servicios del hospital que piden las tareas de los tickets (Gestión, solo administradores). *@
+
+<div class="sgei-encabezado">
+    <div>
+        <h4 class="page-title">Servicios</h4>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/Inicio/Index">Dashboard</a></li>
+            <li class="breadcrumb-item">Administración</li>
+            <li class="breadcrumb-item active" aria-current="page">Servicios</li>
+        </ol>
+    </div>
+    <a class="btn btn-primary" href="~/ABM/Crudservicio" data-spinner><i class="bi bi-plus-lg me-1"></i>Nuevo servicio</a>
+</div>
+
+<div class="card-box">
+    <table class="table table-hover sgei-grilla" data-grilla>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th class="sgei-col-acciones">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>@a.nombre</td>
+                    <td>
+                        <div class="sgei-acciones">
+                            <a class="sgei-accion" title="Editar" aria-label="Editar" href="~/ABM/Editarservicio/@a.id_servicio" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                            @Html.BotonEliminar(Url.Content("~/ABM/Eliminarservicio/" + a.id_servicio), string.Format(Message.Comun_ConfirmarEliminar, Message.Abm_Servicio, a.nombre))
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
