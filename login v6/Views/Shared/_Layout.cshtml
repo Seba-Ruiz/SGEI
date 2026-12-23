@@ -102,12 +102,14 @@
         </div>
     }
 
-    @* Spinner "Espere..." al navegar (lo abre Scripts/app/sgei.js) *@
-    <div id="spiner" class="modal fade sgei-spinner" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content">
-                <div class="spinner-border text-primary mx-auto mb-3" role="status"></div>
-                <div class="fw-semibold">Espere...</div>
+    @* Spinner "Espere..." al navegar (lo abre Scripts/app/sgei.js). Sin backdrop de Bootstrap: el fondo azul
+       oscuro lo pinta el propio modal (.sgei-spinner), que cubre toda la pantalla y no deja hacer clic. *@
+    <div id="spiner" class="modal fade sgei-spinner" data-bs-backdrop="false" data-bs-keyboard="false" tabindex="-1" aria-hidden="true" aria-labelledby="spiner-texto">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="sgei-spinner-contenido" role="status">
+                <div class="sgei-spinner-marca" aria-hidden="true"><span>SGEI</span></div>
+                <div class="sgei-spinner-texto" id="spiner-texto">Espere<span class="sgei-spinner-puntos" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></div>
+                <div class="sgei-spinner-pie">Hospital Alfredo Italo Perrupato</div>
             </div>
         </div>
     </div>

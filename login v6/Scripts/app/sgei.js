@@ -39,13 +39,27 @@
         return $("#antiforgery-ajax input[name='__RequestVerificationToken']").val();
     };
 
+    // Bootstrap ignora el "hide" si el modal todavía se está abriendo (la animación dura ~300 ms). Pasa al volver
+    // con "Atrás": el navegador congela la página justo después del clic, con el spinner a medio abrir, y al
+    // restaurarla el "hide" de pageshow no hace nada. Por eso el pedido de ocultar queda anotado y se cumple
+    // cuando termina de abrirse.
+    var ocultarSpinnerPendiente = false;
+
     SGEI.mostrarSpinner = function () {
+        ocultarSpinnerPendiente = false;
         $("#spiner").modal("show");
     };
 
     SGEI.ocultarSpinner = function () {
+        ocultarSpinnerPendiente = true;
         $("#spiner").modal("hide");
     };
+
+    $(document).on("shown.bs.modal", "#spiner", function () {
+        if (ocultarSpinnerPendiente) {
+            $(this).modal("hide");
+        }
+    });
 
     var escapar = function (texto) {
         return $("<div>").text(texto).html();
