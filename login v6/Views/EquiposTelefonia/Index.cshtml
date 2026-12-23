@@ -1,0 +1,52 @@
+﻿@model List<Negocio.DTO.DTO_EquipoTelefonia>
+@{
+    var esGateway = (bool)ViewBag.EsGateway;
+    var titulo = esGateway ? "Gateways" : "Centrales telefónicas";
+    ViewBag.Title = titulo;
+}
+@* Grilla de gateways (/Gateways) y de centrales telefónicas (/Centrales). *@
+
+<div class="sgei-encabezado">
+    <div>
+        <h4 class="page-title">@titulo</h4>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/Inicio/Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="~/Telefonos/Index">Teléfonos</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@titulo</li>
+        </ol>
+    </div>
+    <a class="btn btn-primary" href="@Url.Action("Alta")" data-spinner><i class="bi bi-plus-lg me-1"></i>@(esGateway ? "Nuevo gateway" : "Nueva central")</a>
+</div>
+
+<div class="card-box">
+    <table class="table table-hover sgei-grilla" data-grilla>
+        <thead>
+            <tr>
+                <th>Descripción</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>IP</th>
+                @if (esGateway) { <th>Teléfonos conectados</th> }
+                <th class="sgei-col-acciones">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>@a.Descripcion</td>
+                    <td>@a.Marca</td>
+                    <td>@a.Modelo</td>
+                    <td><a href="http://@a.Ip" target="_blank" rel="noopener" class="text-danger" title="Abrir el equipo en una pestaña nueva">@a.Ip</a></td>
+                    @if (esGateway) { <td>@a.Telefonos</td> }
+                    <td>
+                        <div class="sgei-acciones">
+                            <a class="sgei-accion" title="Editar" aria-label="Editar" href="@Url.Action("Editar", new { id = a.Id })" data-spinner><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                            @Html.BotonEliminar(Url.Action("Baja", new { id = a.Id }), string.Format(esGateway ? Message.Telefonia_ConfirmarBajaGateway : Message.Telefonia_ConfirmarBajaCentral, a.Descripcion), "bi bi-arrow-down-circle", "Dar de baja")
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

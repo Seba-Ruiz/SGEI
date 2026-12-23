@@ -31,6 +31,7 @@ namespace Model
         public virtual DbSet<detalle_tel> detalle_tel { get; set; }
         public virtual DbSet<detallePC> detallePC { get; set; }
         public virtual DbSet<discoPC> discoPC { get; set; }
+        public virtual DbSet<equipo_telefonia> equipo_telefonia { get; set; }
         public virtual DbSet<escaner> escaner { get; set; }
         public virtual DbSet<escaner_incidente_escaner> escaner_incidente_escaner { get; set; }
         public virtual DbSet<escaner_ubicacion_escaner> escaner_ubicacion_escaner { get; set; }

@@ -170,6 +170,8 @@
     </Compile>
     <Compile Include="Servicio\Tickets.cs" />
     <Compile Include="Servicio\TelefonosDigitales.cs" />
+    <Compile Include="Servicio\EquiposTelefonia.cs" />
+    <Compile Include="DTO\DTO_EquipoTelefonia.cs" />
     <Compile Include="Servicio\stores.cs" />
   </ItemGroup>
   <ItemGroup>

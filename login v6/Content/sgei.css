@@ -511,6 +511,68 @@ body.sgei {
     color: var(--sgei-texto-suave);
 }
 
+/* Ícono de información en la esquina de una tarjeta, con el desglose en un globo (tarjeta Teléfonos). */
+.sgei-kpi-info {
+    position: absolute;
+    top: .6rem;
+    right: calc(var(--bs-gutter-x) * .5 + .6rem);
+    z-index: 5;
+}
+
+.sgei-kpi-info-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--sgei-texto-suave);
+    font-size: 1.1rem;
+    cursor: help;
+}
+
+.sgei-kpi-info:hover .sgei-kpi-info-boton,
+.sgei-kpi-info-boton:focus-visible {
+    background: var(--sgei-primario-suave);
+    color: var(--sgei-primario);
+}
+
+.sgei-kpi-detalle {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 9.5rem;
+    margin: 0;
+    padding: .6rem .8rem;
+    border: 1px solid var(--sgei-borde);
+    border-radius: .6rem;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, .16);
+    font-size: .85rem;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .15s ease, visibility .15s;
+}
+
+.sgei-kpi-info:hover .sgei-kpi-detalle,
+.sgei-kpi-info:focus-within .sgei-kpi-detalle {
+    visibility: visible;
+    opacity: 1;
+}
+
+.sgei-kpi-detalle > div {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .1rem 0;
+}
+
+.sgei-kpi-detalle dt { font-weight: 400; color: var(--sgei-texto-suave); }
+.sgei-kpi-detalle dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
 /* Pantallas de resultado (Views/Shared/_Resultado.cshtml) */
 .sgei-resultado { margin-top: 2rem; border-top-width: 4px; }
 .sgei-resultado-success { border-top-color: var(--bs-success); }

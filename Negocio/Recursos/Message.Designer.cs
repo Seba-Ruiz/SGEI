@@ -763,6 +763,15 @@ namespace Negocio.Recursos {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a una central telefónica.
+        /// </summary>
+        public static string Equipo_UnaCentral {
+            get {
+                return ResourceManager.GetString("Equipo_UnaCentral", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a una computadora.
         /// </summary>
         public static string Equipo_UnaComputadora {
@@ -786,6 +795,15 @@ namespace Negocio.Recursos {
         public static string Equipo_UnEscaner {
             get {
                 return ResourceManager.GetString("Equipo_UnEscaner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a un gateway.
+        /// </summary>
+        public static string Equipo_UnGateway {
+            get {
+                return ResourceManager.GetString("Equipo_UnGateway", resourceCulture);
             }
         }
         
@@ -1407,6 +1425,87 @@ namespace Negocio.Recursos {
         public static string Servicio_IndicarNombre {
             get {
                 return ResourceManager.GetString("Servicio_IndicarNombre", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¿Desea dar de BAJA la central telefónica «{0}»?.
+        /// </summary>
+        public static string Telefonia_ConfirmarBajaCentral {
+            get {
+                return ResourceManager.GetString("Telefonia_ConfirmarBajaCentral", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a ¿Desea dar de BAJA el gateway «{0}»?.
+        /// </summary>
+        public static string Telefonia_ConfirmarBajaGateway {
+            get {
+                return ResourceManager.GetString("Telefonia_ConfirmarBajaGateway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a el gateway.
+        /// </summary>
+        public static string Telefonia_ElGateway {
+            get {
+                return ResourceManager.GetString("Telefonia_ElGateway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se puede dar de baja el gateway{0}: tiene teléfonos conectados ({1}). Cambialos de gateway y volvé a intentarlo..
+        /// </summary>
+        public static string Telefonia_GatewayConTelefonos {
+            get {
+                return ResourceManager.GetString("Telefonia_GatewayConTelefonos", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Indicá la descripción..
+        /// </summary>
+        public static string Telefonia_IndicarDescripcion {
+            get {
+                return ResourceManager.GetString("Telefonia_IndicarDescripcion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Indicá la marca..
+        /// </summary>
+        public static string Telefonia_IndicarMarca {
+            get {
+                return ResourceManager.GetString("Telefonia_IndicarMarca", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Indicá el modelo..
+        /// </summary>
+        public static string Telefonia_IndicarModelo {
+            get {
+                return ResourceManager.GetString("Telefonia_IndicarModelo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Ingresá una IP válida, por ejemplo 192.168.10.50..
+        /// </summary>
+        public static string Telefonia_IpInvalida {
+            get {
+                return ResourceManager.GetString("Telefonia_IpInvalida", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a la central telefónica.
+        /// </summary>
+        public static string Telefonia_LaCentral {
+            get {
+                return ResourceManager.GetString("Telefonia_LaCentral", resourceCulture);
             }
         }
         

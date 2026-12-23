@@ -216,7 +216,7 @@
     };
 
     /*
-     * Nombre de equipo único: <input data-nombre-unico="computadora|camara|switch|escaner|telefono"
+     * Nombre de equipo único: <input data-nombre-unico="computadora|camara|switch|escaner|telefono|gateway|central"
      * data-nombre-id="id del equipo (0 en un alta)" data-nombre-url="Validaciones/NombreEquipo">.
      * Mientras se escribe consulta al servidor; si ya existe otro equipo con ese nombre (sin importar mayúsculas,
      * acentos ni espacios) marca el campo en rojo con el mensaje y no deja avanzar el wizard ni enviar el formulario.
@@ -323,26 +323,27 @@
     });
 
     /*
-     * IP de teléfonos: <div data-ip-telefono data-combo="#tipo" data-tipos="2" hidden> se muestra solo si el tipo
-     * elegido en el combo es uno de data-tipos (los DIGITAL). Si no, se oculta y se vacía (el servidor tampoco la guarda).
+     * Campos que dependen del tipo de teléfono (IP en los digitales, gateway en los analógicos):
+     * <div data-segun-tipo-telefono data-combo="#tipo" data-tipos="2" hidden> se muestra solo si el tipo elegido en el
+     * combo es uno de data-tipos. Si no, se oculta y se vacía (el servidor tampoco lo guarda).
      */
-    var aplicarIpTelefono = function (bloque) {
+    var aplicarSegunTipo = function (bloque) {
         var $bloque = $(bloque);
         var tipos = String($bloque.attr("data-tipos") || "").split(",");
-        var digital = tipos.indexOf(String($($bloque.attr("data-combo")).val())) >= 0;
-        $bloque.prop("hidden", !digital);
-        if (!digital) { $bloque.find("input").val(""); }
+        var corresponde = tipos.indexOf(String($($bloque.attr("data-combo")).val())) >= 0;
+        $bloque.prop("hidden", !corresponde);
+        if (!corresponde) { $bloque.find("input, select").val(""); }
     };
     // Evento delegado y arranque diferido: el wizard (jQuery Steps) rearma el formulario al cargar la página.
     $(document).on("change", "select", function () {
         var combo = this;
-        $("[data-ip-telefono]").each(function () {
-            if ($($(this).attr("data-combo"))[0] === combo) { aplicarIpTelefono(this); }
+        $("[data-segun-tipo-telefono]").each(function () {
+            if ($($(this).attr("data-combo"))[0] === combo) { aplicarSegunTipo(this); }
         });
     });
     $(function () {
         window.setTimeout(function () {
-            $("[data-ip-telefono]").each(function () { aplicarIpTelefono(this); });
+            $("[data-segun-tipo-telefono]").each(function () { aplicarSegunTipo(this); });
         }, 0);
     });
 

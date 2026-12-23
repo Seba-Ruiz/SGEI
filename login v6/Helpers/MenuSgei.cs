@@ -213,13 +213,16 @@ namespace login_v6.Helpers
                 I("Nuevo teléfono", "Home", "AltaTel"),
                 new[]
                 {
+                    new MenuEquipo("Centrales y gateways", "bi-hdd-network", false,
+                        I("Gateways", "Gateways", "Index"),
+                        I("Centrales telefónicas", "Centrales", "Index")),
                     Gestion(
                         I("Tipos", "ABM", "tipo_telefonos"),
                         I("Modelos", "ABM", "mmarcas"),
                         I("Ubicaciones", "ABM", "ubicacionestel"),
                         I("Incidentes", "ABM", "incidentestel"))
                 },
-                Controladores("Telefonos"),
+                Controladores("Telefonos", "Gateways", "Centrales"),
                 "ABM/Crudtipo_tel", "ABM/Editartipo_tel", "ABM/Crudmmarca", "ABM/Editarmmarca",
                 "ABM/Crudubicaciontel", "ABM/Editarubicaciontel", "ABM/Crudincidentetel", "ABM/Editarincidentetel"),
 

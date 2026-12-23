@@ -18,7 +18,7 @@ namespace login_v6.Controllers
         {
             ViewBag.impresoras = serv.sumaImpresora();
             ViewBag.computadoras = serv.sumaComputadora();
-            ViewBag.telefonos = serv.sumaTelefono();
+            ViewBag.telefonia = new EquiposTelefonia().Resumen();
             ViewBag.camaras = serv.sumaCamara();
             ViewBag.sw = serv.sumaSW();
             ViewBag.es = serv.sumaES();

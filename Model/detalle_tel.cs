@@ -34,6 +34,9 @@ namespace Model
         [StringLength(50)]
         public string nro_ip { get; set; }
 
+        /// <summary>Gateway al que está conectado (solo los de tipo ANALOGICO). Script: BaseDeDatos/2026-12-23_gateways_centrales.sql.</summary>
+        public int? gateway_id { get; set; }
+
         public virtual marca_modelo_cel marca_modelo_cel { get; set; }
 
         public virtual telefono telefono { get; set; }

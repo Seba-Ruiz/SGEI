@@ -13,7 +13,8 @@ namespace login_v6.Seguridad
         /// <param name="url">URL de la acción, por ejemplo Url.Content("~/ABM/EliminarRam/5").</param>
         /// <param name="mensajeConfirmacion">Texto del cuadro de confirmación.</param>
         /// <param name="claseIcono">Clases CSS del ícono del botón.</param>
-        public static IHtmlString BotonEliminar(this HtmlHelper html, string url, string mensajeConfirmacion, string claseIcono = "bi bi-trash")
+        /// <param name="titulo">Texto de ayuda del botón.</param>
+        public static IHtmlString BotonEliminar(this HtmlHelper html, string url, string mensajeConfirmacion, string claseIcono = "bi bi-trash", string titulo = "Eliminar")
         {
             var form = new TagBuilder("form");
             form.MergeAttribute("action", url);
@@ -28,8 +29,8 @@ namespace login_v6.Seguridad
 
             var boton = new TagBuilder("button");
             boton.MergeAttribute("type", "submit");
-            boton.MergeAttribute("title", "Eliminar");
-            boton.MergeAttribute("aria-label", "Eliminar");
+            boton.MergeAttribute("title", titulo);
+            boton.MergeAttribute("aria-label", titulo);
             boton.AddCssClass("sgei-accion sgei-accion-peligro");
             boton.InnerHtml = icono.ToString(TagRenderMode.Normal);
 

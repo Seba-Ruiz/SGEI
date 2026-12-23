@@ -444,6 +444,7 @@ namespace Negocio.Servicio
 
                                    nro_interno = a.nro_interno,
                                    nro_ip = a.nro_ip,
+                                   gateway = ctx.equipo_telefonia.Where(g => g.id_equipo_telefonia == a.gateway_id && g.fecha_baja == null).Select(g => g.descripcion).FirstOrDefault(),
                                    descripcion = b.descripcion,
                                    id_telefono = b.id_telefono,
                                    marca = c.descripcion,
@@ -462,6 +463,7 @@ namespace Negocio.Servicio
 
                     dto.nro_interno = item.nro_interno;
                     dto.nro_ip = item.nro_ip;
+                    dto.gateway = item.gateway;
                     dto.descripcion = item.descripcion;
                     dto.id_telefono = item.id_telefono;
                     dto.mmarca = item.marca;
@@ -554,6 +556,7 @@ namespace Negocio.Servicio
 
                                    nro_interno = a.nro_interno,
                                    nro_ip = a.nro_ip,
+                                   gateway_id = a.gateway_id,
                                    id_telefono = b.id_telefono,
                                    descripcion = b.descripcion,
                                    id_mm = c.id_mm,
@@ -571,6 +574,7 @@ namespace Negocio.Servicio
 
                     dto.nro_interno = detalle.nro_interno;
                     dto.nro_ip = detalle.nro_ip;
+                    dto.gateway_id = detalle.gateway_id;
                     dto.id_telefono = detalle.id_telefono;
                     dto.descripcion = detalle.descripcion;
                     dto.id_mm = detalle.id_mm;

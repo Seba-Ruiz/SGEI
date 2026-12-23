@@ -45,6 +45,7 @@ namespace login_v6.Controllers
                 ViewBag.modelo = new SelectList(modelo.Listar(), "id_mm", "descripcion", det.id_mm);
                 ViewBag.tipo = new SelectList(ttel.Listar(), "id_tipo", "nombre_tipo", det.id_tipo);
                 ViewBag.ubicacion = new SelectList(ubi.Listar(), "id_ubicacion_tel", "nombre_ubi", det.id_ubicacion_tel);
+                ViewBag.gateways = new SelectList(new EquiposTelefonia().GatewaysParaElegir(), "Key", "Value", det.gateway_id);
 
                 return View(det);
         }
@@ -68,6 +69,7 @@ namespace login_v6.Controllers
             detalle.nro_interno = deta.nro_interno;
             detalle.tipo_tel_id = deta.id_tipo; //Detalle
             detalle.nro_ip = TelefonosDigitales.IpParaGuardar(deta.id_tipo, deta.nro_ip); // Solo teléfonos digitales
+            detalle.gateway_id = new EquiposTelefonia().GatewayParaGuardar(deta.id_tipo, deta.gateway_id); // Solo teléfonos analógicos
 
             dt.Guardar(detalle);
 
