@@ -164,6 +164,7 @@
     <Compile Include="Helpers\ScriptsHelper.cs" />
     <Compile Include="Seguridad\HtmlSeguridadExtensions.cs" />
     <Compile Include="Seguridad\RolesSgei.cs" />
+    <Compile Include="Seguridad\SesionSgei.cs" />
     <Compile Include="Seguridad\SoloAdministradorAttribute.cs" />
     <Compile Include="Seguridad\ValidarAntiforgeryEnPostAttribute.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />

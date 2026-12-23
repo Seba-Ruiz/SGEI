@@ -3,6 +3,10 @@
 @{
     ViewBag.Title = "Iniciar sesión";
     Layout = "~/Views/Shared/_LayoutCuenta.cshtml";
+    // Con el correo ya cargado ("Recordarme"), el cursor va directo a la contraseña.
+    var atributosCorreo = new Dictionary<string, object> { { "class", "form-control" }, { "type", "email" }, { "placeholder", "usuario@hospital.com" }, { "autocomplete", "username" } };
+    var atributosClave = new Dictionary<string, object> { { "class", "form-control" }, { "autocomplete", "current-password" } };
+    (string.IsNullOrEmpty(Model.Email) ? atributosCorreo : atributosClave).Add("autofocus", "autofocus");
 }
 
 <h1 class="h4 fw-semibold mb-1">Iniciar sesión</h1>
@@ -17,7 +21,7 @@
         @Html.LabelFor(m => m.Email, "Correo electrónico", new { @class = "form-label" })
         <div class="input-group">
             <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @type = "email", @placeholder = "usuario@hospital.com", @autocomplete = "username", @autofocus = "autofocus" })
+            @Html.TextBoxFor(m => m.Email, atributosCorreo)
         </div>
         @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
     </div>
@@ -26,13 +30,13 @@
         @Html.LabelFor(m => m.Password, "Contraseña", new { @class = "form-label" })
         <div class="input-group">
             <span class="input-group-text"><i class="bi bi-lock"></i></span>
-            @Html.PasswordFor(m => m.Password, new { @class = "form-control", @autocomplete = "current-password" })
+            @Html.PasswordFor(m => m.Password, atributosClave)
         </div>
         @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
     </div>
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <div class="form-check">
+        <div class="form-check" title="Mantiene tu sesión abierta en este equipo y recuerda tu correo. No lo uses en computadoras compartidas.">
             @Html.CheckBoxFor(m => m.RememberMe, new { @class = "form-check-input" })
             @Html.LabelFor(m => m.RememberMe, "Recordarme", new { @class = "form-check-label" })
         </div>

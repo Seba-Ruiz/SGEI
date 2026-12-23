@@ -5,6 +5,7 @@ using Microsoft.Owin;
 using Microsoft.Owin.Security.Cookies;
 using Owin;
 using login_v6.Models;
+using login_v6.Seguridad;
 using System.Web.Optimization;
 
 namespace login_v6
@@ -29,14 +30,11 @@ namespace login_v6
             {
                 AuthenticationType = DefaultAuthenticationTypes.ApplicationCookie,
                 LoginPath = new PathString("/Account/Login"),
-                Provider = new CookieAuthenticationProvider
-                {
-                    // Permite a la aplicación validar la marca de seguridad cuando el usuario inicia sesión.
-                    // Es una característica de seguridad que se usa cuando se cambia una contraseña o se agrega un inicio de sesión externo a la cuenta.  
-                    OnValidateIdentity = SecurityStampValidator.OnValidateIdentity<ApplicationUserManager, ApplicationUser>(
-                        validateInterval: TimeSpan.FromMinutes(30),
-                        regenerateIdentity: (manager, user) => user.GenerateUserIdentityAsync(manager))
-                }
+                // Sin "Recordarme". Con "Recordarme" dura SesionSgei.DuracionRecordada. El vencimiento lo renueva el proveedor
+                // (no SlidingExpiration, que tomaría como uso los pedidos automáticos de las notificaciones).
+                ExpireTimeSpan = SesionSgei.DuracionNormal,
+                SlidingExpiration = false,
+                Provider = SesionSgei.CrearProveedor()
             });            
             app.UseExternalSignInCookie(DefaultAuthenticationTypes.ExternalCookie);
 

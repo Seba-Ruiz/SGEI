@@ -64,10 +64,17 @@ namespace login_v6.Controllers
         [AllowAnonymous]
         public ActionResult Login(string returnUrl)
         {
+            // Con la sesión abierta (por ejemplo, con "Recordarme") no tiene sentido volver a pedir los datos.
+            if (User.Identity.IsAuthenticated)
+            {
+                return RedirectToLocal(returnUrl);
+            }
+
             ViewBag.ReturnUrl = returnUrl;
             // Con modelo null, los helpers *For(m => ...) disparan una NullReferenceException que MVC atrapa,
             // pero el depurador de Visual Studio se detiene ahí.
-            return View(new LoginViewModel());
+            var correo = SesionSgei.CorreoRecordado(Request);
+            return View(new LoginViewModel { Email = correo, RememberMe = correo != null });
         }
 
         //
@@ -99,10 +106,12 @@ namespace login_v6.Controllers
                     }
 
                     new usuario_dominio().RegistrarIngreso(user.Id);
+                    SesionSgei.RecordarCorreo(HttpContext, model.Email, model.RememberMe);
                     return RedirectToLocal(returnUrl);
                 case SignInStatus.LockedOut:
                     return View("Lockout");
                 case SignInStatus.RequiresVerification:
+                    SesionSgei.RecordarCorreo(HttpContext, model.Email, model.RememberMe);
                     return RedirectToAction("SendCode", new { ReturnUrl = returnUrl, RememberMe = model.RememberMe });
                 case SignInStatus.Failure:
                 default:
