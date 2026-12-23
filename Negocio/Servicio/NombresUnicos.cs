@@ -55,11 +55,11 @@ namespace Negocio.Servicio
         }
 
         /// <summary>Tipos de equipo con nombre único (el valor de data-nombre-unico en los formularios).</summary>
-        public static readonly string[] TiposEquipo = { "computadora", "camara", "switch", "escaner", "telefono" };
+        public static readonly string[] TiposEquipo = { "computadora", "camara", "switch", "escaner", "telefono", "gateway", "central" };
 
         /// <summary>
-        /// Nombre de equipo repetido: computadora (nombre de la PC) y cámara, switch, escáner y teléfono (su
-        /// descripción). Devuelve el nombre ya cargado que choca, o null. Las impresoras no tienen nombre propio
+        /// Nombre de equipo repetido: computadora (nombre de la PC) y cámara, switch, escáner, teléfono, gateway y
+        /// central telefónica (su descripción). Devuelve el nombre ya cargado que choca, o null. Las impresoras no tienen nombre propio
         /// (su descripción es la del lugar), así que no se validan.
         /// </summary>
         public static string Equipo(string tipo, string nombre, int idPropio)
@@ -71,6 +71,8 @@ namespace Negocio.Servicio
                 case "switch": return Repetido<swicth>(x => x.id_switch, x => x.descripcion, idPropio, nombre);
                 case "escaner": return Repetido<escaner>(x => x.id_escaner, x => x.descripcion, idPropio, nombre);
                 case "telefono": return Repetido<telefono>(x => x.id_telefono, x => x.descripcion, idPropio, nombre);
+                case "gateway": return Repetido<equipo_telefonia>(x => x.id_equipo_telefonia, x => x.descripcion, idPropio, nombre, x => x.tipo == EquiposTelefonia.Gateway);
+                case "central": return Repetido<equipo_telefonia>(x => x.id_equipo_telefonia, x => x.descripcion, idPropio, nombre, x => x.tipo == EquiposTelefonia.Central);
                 default: return null;
             }
         }
@@ -86,6 +88,8 @@ namespace Negocio.Servicio
                 case "switch": que = Message.Equipo_UnSwitch; break;
                 case "escaner": que = Message.Equipo_UnEscaner; break;
                 case "telefono": que = Message.Equipo_UnTelefono; break;
+                case "gateway": que = Message.Equipo_UnGateway; break;
+                case "central": que = Message.Equipo_UnaCentral; break;
                 default: que = Message.Equipo_UnEquipo; break;
             }
             return string.Format(Message.Equipo_NombreRepetido, que, existente.Trim());

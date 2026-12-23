@@ -615,4 +615,37 @@
   <data name="Servicio_IndicarNombre" xml:space="preserve">
     <value>Indicá el nombre del servicio.</value>
   </data>
+  <data name="Equipo_UnGateway" xml:space="preserve">
+    <value>un gateway</value>
+  </data>
+  <data name="Equipo_UnaCentral" xml:space="preserve">
+    <value>una central telefónica</value>
+  </data>
+  <data name="Telefonia_ConfirmarBajaCentral" xml:space="preserve">
+    <value>¿Desea dar de BAJA la central telefónica «{0}»?</value>
+  </data>
+  <data name="Telefonia_ConfirmarBajaGateway" xml:space="preserve">
+    <value>¿Desea dar de BAJA el gateway «{0}»?</value>
+  </data>
+  <data name="Telefonia_ElGateway" xml:space="preserve">
+    <value>el gateway</value>
+  </data>
+  <data name="Telefonia_GatewayConTelefonos" xml:space="preserve">
+    <value>No se puede dar de baja el gateway{0}: tiene teléfonos conectados ({1}). Cambialos de gateway y volvé a intentarlo.</value>
+  </data>
+  <data name="Telefonia_IndicarDescripcion" xml:space="preserve">
+    <value>Indicá la descripción.</value>
+  </data>
+  <data name="Telefonia_IndicarMarca" xml:space="preserve">
+    <value>Indicá la marca.</value>
+  </data>
+  <data name="Telefonia_IndicarModelo" xml:space="preserve">
+    <value>Indicá el modelo.</value>
+  </data>
+  <data name="Telefonia_IpInvalida" xml:space="preserve">
+    <value>Ingresá una IP válida, por ejemplo 192.168.10.50.</value>
+  </data>
+  <data name="Telefonia_LaCentral" xml:space="preserve">
+    <value>la central telefónica</value>
+  </data>
 </root>

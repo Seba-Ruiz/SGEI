@@ -2,12 +2,24 @@
 @{
     ViewBag.Title = "Dashboard";
 
+    // Desglose de la tarjeta Teléfonos (globo del ícono de información): tipos de teléfono, gateways y centrales.
+    var telefonia = (Negocio.DTO.DTO_ResumenTelefonia)ViewBag.telefonia;
+    var detalleTelefonos = new List<KeyValuePair<string, int>>
+    {
+        new KeyValuePair<string, int>("Analógicos", telefonia.Analogicos),
+        new KeyValuePair<string, int>("Digitales", telefonia.Digitales),
+        new KeyValuePair<string, int>("Gateways", telefonia.Gateways),
+        new KeyValuePair<string, int>("Centrales", telefonia.Centrales)
+    };
+    // Solo si hay teléfonos sin tipo o de otro tipo: así el desglose siempre suma el total.
+    if (telefonia.OtrosTipos > 0) { detalleTelefonos.Insert(2, new KeyValuePair<string, int>("Otros tipos", telefonia.OtrosTipos)); }
+
     // Tarjetas del resumen: título, cantidad, ícono y pantalla a la que lleva.
     var equipos = new[]
     {
         new { Titulo = "Impresoras",   Cantidad = ViewBag.impresoras,   Icono = "bi-printer",     Url = Url.Content("~/Home/Index") },
         new { Titulo = "Computadoras", Cantidad = ViewBag.computadoras, Icono = "bi-pc-display",  Url = Url.Content("~/Computadora/Index") },
-        new { Titulo = "Teléfonos",    Cantidad = ViewBag.telefonos,    Icono = "bi-telephone",   Url = Url.Content("~/Telefonos/Index") },
+        new { Titulo = "Teléfonos",    Cantidad = (dynamic)telefonia.Telefonos, Icono = "bi-telephone",   Url = Url.Content("~/Telefonos/Index") },
         new { Titulo = "Cámaras",      Cantidad = ViewBag.camaras,      Icono = "bi-camera-video", Url = Url.Content("~/Camara/Index") },
         new { Titulo = "Switches",     Cantidad = ViewBag.sw,           Icono = "bi-diagram-3",   Url = Url.Content("~/Swichs/Index") },
         new { Titulo = "Escáneres",    Cantidad = ViewBag.es,           Icono = "bi-upc-scan",    Url = Url.Content("~/Escaner/Index") }
@@ -48,7 +60,7 @@
 <div class="row g-3">
     @foreach (var equipo in equipos)
     {
-        <div class="col-6 col-md-4 col-xxl-2">
+        <div class="col-6 col-md-4 col-xxl-2 position-relative">
             <a class="card sgei-kpi h-100 mb-0" href="@equipo.Url" data-spinner>
                 <div class="card-body">
                     <span class="sgei-kpi-icono"><i class="bi @equipo.Icono"></i></span>
@@ -56,6 +68,19 @@
                     <div class="sgei-kpi-titulo">@equipo.Titulo</div>
                 </div>
             </a>
+            @if (equipo.Icono == "bi-telephone")
+            {
+                @* Fuera del link de la tarjeta: el globo se abre al pasar el mouse, con Tab o al tocarlo (solo CSS). *@
+                <div class="sgei-kpi-info">
+                    <button type="button" class="sgei-kpi-info-boton" aria-label="Detalle de teléfonos" aria-describedby="detalle-telefonos"><i class="bi bi-info-circle" aria-hidden="true"></i></button>
+                    <dl class="sgei-kpi-detalle" id="detalle-telefonos" role="tooltip">
+                        @foreach (var d in detalleTelefonos)
+                        {
+                            <div><dt>@d.Key</dt><dd>@d.Value</dd></div>
+                        }
+                    </dl>
+                </div>
+            }
         </div>
     }
 </div>

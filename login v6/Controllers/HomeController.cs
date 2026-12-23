@@ -48,6 +48,7 @@ namespace SGEI.Controllers
             ViewBag.modelo = mmarca.Listar();
             ViewBag.tipo = tipot.Listar();
             ViewBag.ubicacion = ubitel.Listar();
+            ViewBag.gateways = new EquiposTelefonia().GatewaysParaElegir();
 
             DTO_Telefono dto = new DTO_Telefono();
 
@@ -75,6 +76,7 @@ namespace SGEI.Controllers
             detalle.marca_modelo_id = dto.mmarca;
             detalle.tipo_tel_id = dto.tipo_tel;
             detalle.nro_ip = TelefonosDigitales.IpParaGuardar(dto.tipo_tel, dto.nro_ip); // Solo teléfonos digitales
+            detalle.gateway_id = new EquiposTelefonia().GatewayParaGuardar(dto.tipo_tel, dto.gateway_id); // Solo teléfonos analógicos
             detalle.fecha_detalle = DateTime.Now;
             detalle.telefono_id = id_telefono;
 

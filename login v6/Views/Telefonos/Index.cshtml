@@ -24,6 +24,7 @@
                 <th>DESCRIPCION</th>
                 <th>MODELO</th>
                 <th>TIPO TELEFONO</th>
+                <th>GATEWAY</th>
                 <th class="sgei-col-ubicacion">UBICACIÓN</th>
                 <th>FECHA UBICACION</th>
 
@@ -41,12 +42,13 @@
                 <td>@a.descripcion</td>
                 <td>@a.mmarca</td>
                 <td>@a.nombre_tipo</td>
+                <td>@a.gateway</td>
                 <td>@a.nombre_ubi</td>
                 <td data-order="@(a.fecha_ubicacion.HasValue ? a.fecha_ubicacion.Value.ToString("yyyyMMddHHmm") : "")">@(a.fecha_ubicacion.HasValue ? a.fecha_ubicacion.Value.ToString("dd/MM/yyyy") : "")</td>
                 <td>
                     <div class="sgei-acciones">
                         <a class="sgei-accion" title="Editar" href="~/Telefonos/Editar/@a.id_detalle" aria-label="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                        <a class="sgei-accion sgei-accion-peligro" data-confirmar="@Message.Equipo_ConfirmarBajaTelefono" title="Dar de baja" href="~/Telefonos/Baja/@a.id_detalle" aria-label="Dar de baja"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i></a>
+                        <a class="sgei-accion sgei-accion-peligro" data-confirmar="@Message.Equipo_ConfirmarBajaTelefono" title="Dar de baja" href="~/Telefonos/Baja/@a.id_telefono" aria-label="Dar de baja"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i></a>
                     </div>
                 </td>
             </tr>

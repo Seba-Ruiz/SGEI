@@ -1,0 +1,68 @@
+﻿@model Model.equipo_telefonia
+@{
+    var esGateway = (bool)ViewBag.EsGateway;
+    var editando = Model.id_equipo_telefonia > 0;
+    var titulo = (editando ? "Editar " : esGateway ? "Nuevo " : "Nueva ") + (esGateway ? "gateway" : "central telefónica");
+    var sugerencias = (Negocio.DTO.DTO_SugerenciasTelefonia)ViewBag.Sugerencias;
+    ViewBag.Title = titulo;
+}
+@* Alta y edición de un gateway o de una central telefónica. *@
+
+<div class="sgei-encabezado">
+    <div>
+        <h4 class="page-title">@titulo</h4>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/Inicio/Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="~/Telefonos/Index">Teléfonos</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index")">@(esGateway ? "Gateways" : "Centrales telefónicas")</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@(editando ? "Editar" : esGateway ? "Nuevo" : "Nueva")</li>
+        </ol>
+    </div>
+</div>
+
+@using (Html.BeginForm("Guardar", null, FormMethod.Post, new { @class = "sgei-formulario" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.id_equipo_telefonia)
+
+    <div class="card sgei-form-card">
+        <div class="card-header">
+            <span class="sgei-form-card-icono"><i class="bi @(esGateway ? "bi-hdd-network" : "bi-telephone-inbound")" aria-hidden="true"></i></span>
+            <div>
+                <h5 class="sgei-form-card-titulo">@titulo</h5>
+                <p class="sgei-form-card-ayuda">@(esGateway ? "Los teléfonos analógicos indican a qué gateway están conectados." : "Central a la que se conecta la telefonía del hospital.")</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    @Html.LabelFor(x => x.marca, "Marca", new { @class = "form-label sgei-requerido" })
+                    @Html.TextBoxFor(x => x.marca, new { @class = "form-control", required = "required", autofocus = "autofocus", maxlength = "50", placeholder = "Ej.: GRANDSTREAM", list = "marcas", autocomplete = "off" })
+                    @Html.ValidationMessageFor(x => x.marca, null, new { @class = "text-danger small" })
+                </div>
+                <div class="col-sm-6 mb-3">
+                    @Html.LabelFor(x => x.modelo, "Modelo", new { @class = "form-label sgei-requerido" })
+                    @Html.TextBoxFor(x => x.modelo, new { @class = "form-control", required = "required", maxlength = "50", placeholder = esGateway ? "Ej.: HT818" : "Ej.: UCM6204", list = "modelos", autocomplete = "off" })
+                    @Html.ValidationMessageFor(x => x.modelo, null, new { @class = "text-danger small" })
+                </div>
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(x => x.ip, "IP", new { @class = "form-label sgei-requerido" })
+                @Html.TextBoxFor(x => x.ip, new { @class = "form-control", required = "required", maxlength = "15", placeholder = "Ej.: 192.168.10.50", pattern = Negocio.Servicio.EquiposTelefonia.PatronIp, title = Message.Telefonia_IpInvalida, inputmode = "decimal", autocomplete = "off" })
+                @Html.ValidationMessageFor(x => x.ip, null, new { @class = "text-danger small" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(x => x.descripcion, "Descripción", new { @class = "form-label sgei-requerido" })
+                @Html.TextBoxFor(x => x.descripcion, new { @class = "form-control", required = "required", maxlength = "100", placeholder = esGateway ? "Ej.: Gateway primer piso" : "Ej.: Central principal", autocomplete = "off", data_nombre_unico = (string)ViewBag.ClaveNombre, data_nombre_id = Model.id_equipo_telefonia, data_nombre_url = Url.Action("NombreEquipo", "Validaciones") })
+                @Html.ValidationMessageFor(x => x.descripcion, null, new { @class = "text-danger small" })
+            </div>
+            @* Sugerencias: lo ya cargado en otros equipos. *@
+            <datalist id="marcas">@foreach (var m in sugerencias.Marcas) { <option value="@m"></option> }</datalist>
+            <datalist id="modelos">@foreach (var m in sugerencias.Modelos) { <option value="@m"></option> }</datalist>
+        </div>
+        <div class="card-footer">
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index")">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+        </div>
+    </div>
+}

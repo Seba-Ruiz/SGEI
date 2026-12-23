@@ -185,6 +185,7 @@
     <Compile Include="Controllers\RoleController.cs" />
     <Compile Include="Controllers\SwichsController.cs" />
     <Compile Include="Controllers\TelefonosController.cs" />
+    <Compile Include="Controllers\EquiposTelefoniaController.cs" />
     <Compile Include="Controllers\UsuarioController.cs" />
     <Compile Include="Controllers\ValidacionesController.cs" />
     <Compile Include="Global.asax.cs">
@@ -2946,6 +2947,8 @@
     <Content Include="Views\Inicio\Index.cshtml" />
     <Content Include="Views\Telefonos\Editar.cshtml" />
     <Content Include="Views\Telefonos\Index.cshtml" />
+    <Content Include="Views\EquiposTelefonia\Index.cshtml" />
+    <Content Include="Views\EquiposTelefonia\Formulario.cshtml" />
     <Content Include="Views\Home\Coso.cshtml" />
     <Content Include="Views\Home\Landing.cshtml" />
     <Content Include="Views\Home\AltaCompu.cshtml" />

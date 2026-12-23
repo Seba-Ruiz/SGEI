@@ -43,6 +43,7 @@ namespace login_v6
                     var dashboard = new Dashboard();
                     dashboard.IncidentesPorMes();
                     dashboard.ComputadorasPorSistemaOperativo();
+                    new EquiposTelefonia().Resumen();
                 });
                 Paso("incidentes y equipos", () =>
                 {

@@ -11,7 +11,7 @@ namespace login_v6.Controllers
     public class ValidacionesController : Controller
     {
         /// <summary>
-        /// ¿El nombre del equipo está libre? tipo: computadora, camara, switch, escaner o telefono; id: el del equipo que
+        /// ¿El nombre del equipo está libre? tipo: computadora, camara, switch, escaner, telefono, gateway o central; id: el del equipo que
         /// se edita (0 en un alta). Responde { ok: true } o { ok: false, mensaje }.
         /// </summary>
         [HttpGet]
